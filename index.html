@@ -685,15 +685,15 @@ dialog.dlg{border-radius:20px}
   <div class="dlgh"><h2 id="histH">修改紀錄</h2><button type="button" class="ghost" data-close="1">關閉</button></div>
   <div id="histBody"></div>
 </dialog>
-<script src="config.js?v=20261128e-lts"></script>
-<script src="engine.js?v=20261128e-lts"></script>
-<script src="checklist.js?v=20261128e-lts"></script>
-<script src="lifecycle.js?v=20261128e-lts"></script>
-<script src="govdocs.js?v=20261128e-lts"></script>
+<script src="config.js?v=20261128f-lts"></script>
+<script src="engine.js?v=20261128f-lts"></script>
+<script src="checklist.js?v=20261128f-lts"></script>
+<script src="lifecycle.js?v=20261128f-lts"></script>
+<script src="govdocs.js?v=20261128f-lts"></script>
 <script>
 {
   /* 版本號：與 sw.js 的 VERSION、上方各個 script 標籤的 ?v= 參數保持一致 */
-  const VER = "20261128e-lts";
+  const VER = "20261128f-lts";
   const E = window.ContractEngine,
     CFG = window.TSC_CONFIG || {};
   /* 用到才載入：Word 壓縮（JSZip，放在本站，離線也能用）、範本比對、匯入去年契約、Excel 報表 */
@@ -3712,11 +3712,15 @@ dialog.dlg{border-radius:20px}
     IMP.id = null;
     const nm = id => String(st.projects[id].name || st.projects[id].title || "");
     const ids = Object.keys(st.projects).sort((a, b) => nm(b).localeCompare(nm(a), "zh-Hant"));
+    // 預設選年度比今年早、最近的一件（通常就是去年的工程）
+    const yOf = id => +(yearIn(nm(id)) || yearIn(st.projects[id].title) || 0);
+    const past = ids.filter(id => yOf(id) && yOf(id) < rocYear()).sort((a, b) => yOf(b) - yOf(a));
+    const pick = past[0] || ids[0];
     const quick = ids.length
       ? `<div class="quickny"><p style="margin:0 0 8px"><b>最快：去年的工程已在系統裡</b>，直接沿用它建立今年的工程` +
         `（去年的勾選與設定都保留；廠商、金額清空；年度自動改）。</p><div class="tools"><label>去年的工程　` +
         `<select id="impFromProj" class="inp short">${ids
-          .map(id => `<option value="${esc(id)}">${esc(st.projects[id].name || st.projects[id].title || "未命名工程")}</option>`)
+          .map(id => `<option value="${esc(id)}" ${id === pick ? "selected" : ""}>${esc(nm(id) || "未命名工程")}</option>`)
           .join("")}</select></label><button type="button" class="primary" id="impNewYear">沿用此案建立新年度</button></div></div>
         <h3 class="stg">或匯入去年的 Word 契約</h3>`
       : "";

@@ -773,9 +773,9 @@ def t16_new_year(B):
     ensure(not n.get("chk") and not (n.get("build") or {}).get("name") and n["entryStage"] == "proj", "履約與驗收紀錄不帶入")
     ensure(n["fromProject"]["id"] == "pLast" and ps["pLast"]["vendor"] == "示範建築師事務所", "應註明來源，去年的工程不受影響")
     ensure(pg.get_attribute('#projBody button[data-stage="tender"]', "aria-pressed") == "true", "建立後應切到招標版")
-    # 也可從「匯入歷年契約」直接選系統裡的工程
+    # 也可從「匯入歷年契約」直接選系統裡的工程（預設選年度比今年早的那一件）
     pg.click("#impOld")
-    pg.select_option("#impFromProj", "pLast")
+    ensure(pg.input_value("#impFromProj") == "pLast", "匯入視窗應預設選去年的工程")
     pg.click("#impNewYear")
     pg.wait_for_function("Object.keys(JSON.parse(localStorage.getItem('tsc-local')).projects).length === 3", timeout=10000)
     pg.context.close()
