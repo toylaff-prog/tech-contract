@@ -410,7 +410,7 @@ details.more>summary{min-height:44px;display:flex;align-items:center;cursor:poin
 details.def{margin:0 0 12px;color:var(--mute);font-size:15px}details.def>summary{cursor:pointer;min-height:32px}
 .cont{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;border:1px solid var(--line);
   background:var(--paper);border-radius:14px;padding:10px 14px;margin:0 0 14px}
-.todo{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+ul.todo{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
 .todo li{border:1px solid var(--line);background:var(--paper);border-radius:12px;overflow:hidden}
 .todo li.k-in{box-shadow:inset 5px 0 var(--lake)}.todo li.k-wait{box-shadow:inset 5px 0 var(--wait)}
 .todo li.k-done{box-shadow:inset 5px 0 var(--ok)}
@@ -502,6 +502,13 @@ dialog.dlg{border-radius:20px}
 .hcard.pri{border-top-color:var(--dangerfill)}.hcard.qn{border-top-color:var(--sun)}.hcard.eod{border-top-color:var(--ok)}
 .hitem{border-radius:12px}
 .hitem:hover{border-color:var(--lake);background:var(--sky)}
+/* 熟手模式：收起固定說明文字（只存在這台裝置） */
+.xpert .xp{display:none!important}
+.side-foot .xpsw{display:flex;gap:8px;align-items:center;cursor:pointer;color:var(--ink)}
+.side-foot .xpsw input{min-height:0;width:20px;height:20px;padding:0;margin:0;accent-color:var(--seal)}
+/* 檢核清單：只看要處理的（已完成、不適用先收起） */
+tr.s-hide,table.s-hide{display:none}
+.chkfold{margin:4px 0 12px}
 </style>
 </head>
 <body class="ondash">
@@ -524,6 +531,7 @@ dialog.dlg{border-radius:20px}
     <div class="side-foot">
       <label for="who" class="hint">你的名字（記錄是誰暫存的）</label>
       <input type="text" id="who" autocomplete="name">
+      <label class="xpsw" for="xpert"><input type="checkbox" id="xpert">熟手模式（收起說明文字）</label>
       <button class="link" id="reload" type="button">重新載入最新資料</button>
       <button class="link" id="exp" type="button">匯出備份（.json）</button>
       <label class="link" for="imp" style="cursor:pointer">匯入備份</label>
@@ -563,7 +571,7 @@ dialog.dlg{border-radius:20px}
       <div class="sview" id="s-chk"><div id="chkBody"></div></div>
       <div class="sview" id="s-gov"><div id="govBody"></div></div>
     <div class="sview" id="s-adv">
-      <p class="note">範本全部填寫點。「目前」是依學校設定與「技術服務契約」頁算出的結果；<!--
+      <p class="note xp">範本全部填寫點。「目前」是依學校設定與「技術服務契約」頁算出的結果；<!--
         -->只有特殊需求（例如加勾綠建築標章、BIM、生態檢核）才在「本案覆寫」填值，優先權最高。</p>
       <div class="tools">
         <select id="advSec" aria-label="條次篩選"><option value="">全部條次</option></select>
@@ -580,14 +588,14 @@ dialog.dlg{border-radius:20px}
     <div class="view" id="v-school">
       <section class="card calcard" aria-labelledby="shareH"><h2 id="shareH">同仁共用與通知</h2><div id="shareBody"></div></section>
       <h2 style="font-size:22px;margin:18px 0 6px">契約共用條件</h2>
-      <p class="note">每個工程共用的條件，設定一次即可（改完記得按右上角「暫存」）。已帶入範本「未載明者為○○」的預設值；左側橘線為範本沒有預設、需由學校決定的項目，不填則契約該處保留空白。</p>
+      <p class="note xp">每個工程共用的條件，設定一次即可（改完記得按右上角「暫存」）。已帶入範本「未載明者為○○」的預設值；左側橘線為範本沒有預設、需由學校決定的項目，不填則契約該處保留空白。</p>
       <div class="tools"><button class="ghost" id="resetSchool" type="button">全部恢復預設值</button><span class="msg" id="schoolMsg"></span></div>
       <table class="stack" id="schoolTbl"><thead><tr><th>項目</th><th>設定值</th><th>範本規定</th></tr></thead><tbody></tbody></table>
     </div>
 
     <div class="view" id="v-tpl">
       <h2 style="font-size:24px;margin-bottom:6px">契約範本版本</h2>
-      <p class="note">工程會修正範本時，在這裡上傳新版 Word（.docx）。網站會自動找出新範本所有填寫底線與勾選框，<!--
+      <p class="note xp">工程會修正範本時，在這裡上傳新版 Word（.docx）。網站會自動找出新範本所有填寫底線與勾選框，<!--
         -->依前後文字和目前版本比對，把舊設定對應過去；上傳後先標示「待核對」，比對結果確認後再啟用。舊版本都會保留，可隨時切回。</p>
       <table class="stack" style="margin:12px 0"><thead><tr><th>版本</th><th>來源</th><th>狀態</th><th></th></tr></thead>
         <tbody id="tplList"></tbody></table>
@@ -619,12 +627,17 @@ dialog.dlg{border-radius:20px}
         <dt>臨時聽到一件事？</dt><dd>首頁「先記下來」打一行，之後再處理。要追的事（例如「廠商答應週三補施工計畫」），按「轉成追蹤」，<!--
           -->確認輪到誰和追蹤日，按「確認轉成追蹤」；存好後，同仁的「等待他人」也看得到。</dd>
         <dt>要排驗收、發驗收通知？</dt><dd>工程頁「公文簽稿」先做「簽請辦理驗收」，填日期、時間、地點；換到「驗收通知」會直接帶入同一場，<!--
-          -->不用再填。辦完後到「竣工驗收至保固」的「驗收場次」填實際辦理日和結果。</dd>
+          -->不用再填。辦完後到「竣工驗收至保固」的「驗收場次」填實際辦理日和結果。<!--
+          -->常用的時間、地點、主驗人員名單、會驗與監辦，可以先在「學校設定」的「驗收公文」設定一次。</dd>
         <dt>驗收不合格？</dt><dd>在「驗收場次」把結果選「不合格」，填缺失項目和改正期限；「驗收不合格限期改正」函會直接引用那一次。<!--
           -->廠商改正後，按「＋ 新增」複驗場次，複驗合格再按「登錄為初驗合格日」或「登錄為驗收合格日」。</dd>
         <dt>出現「已被○○更新，你的版本還沒存入」？</dt><dd>選「改用同仁版本」或「以我的版本覆蓋儲存」；改用同仁版本時，你的修改會先備份並下載一份，不會不見。</dd>
         <dt>忘記暫存就關掉了？</dt><dd>重開網頁會問你要不要還原，按「還原草稿」，再按「暫存」。</dd>
         <dt>用的是共用電腦？</dt><dd>用完按左側「你的名字」下方的「安全登出並清除本機資料」。</dd>
+        <dt>熟悉流程，不想每頁都看說明？</dt><dd>勾選左側「你的名字」下方的「熟手模式（收起說明文字）」，<!--
+          -->各頁固定的說明、首頁標語與語錄、「下班前的小確認」都會收起。只記在這台裝置，不影響其他同仁。</dd>
+        <dt>檢核清單的已完成項目跑去哪了？</dt><dd>檢核清單預設只列要處理的項目，已完成或不適用的先收起，<!--
+          -->按「顯示全部」就看得到，按「只看要處理的」再收回。剛改過的項目會先留在畫面上，方便接著填完成日期或文號。</dd>
       </dl>
       <details class="more"><summary>進階說明（需要時再看）</summary>
       <p><b>正式簽約後</b>，到「技術服務履約」勾選「鎖定正式簽約內容快照」，之後改學校設定不會改動這件工程的期限。</p>
@@ -719,15 +732,15 @@ dialog.dlg{border-radius:20px}
   <div class="dlgh"><h2 id="histH">修改紀錄</h2><button type="button" class="ghost" data-close="1">關閉</button></div>
   <div id="histBody"></div>
 </dialog>
-<script src="config.js?v=20261129a-lts"></script>
-<script src="engine.js?v=20261129a-lts"></script>
-<script src="checklist.js?v=20261129a-lts"></script>
-<script src="lifecycle.js?v=20261129a-lts"></script>
-<script src="govdocs.js?v=20261129a-lts"></script>
+<script src="config.js?v=20261129b-lts"></script>
+<script src="engine.js?v=20261129b-lts"></script>
+<script src="checklist.js?v=20261129b-lts"></script>
+<script src="lifecycle.js?v=20261129b-lts"></script>
+<script src="govdocs.js?v=20261129b-lts"></script>
 <script>
 {
   /* 版本號：與 sw.js 的 VERSION、上方各個 script 標籤的 ?v= 參數保持一致 */
-  const VER = "20261129a-lts";
+  const VER = "20261129b-lts";
   const E = window.ContractEngine,
     CFG = window.TSC_CONFIG || {};
   /* 用到才載入：Word 壓縮（JSZip，放在本站，離線也能用）、範本比對、匯入去年契約、Excel 報表 */
@@ -853,6 +866,20 @@ dialog.dlg{border-radius:20px}
   $("#who").value = ls.get("who", "");
   $("#logout").hidden = !API; // 只有連接共用試算表時才有存取碼與快取可清；本機模式清掉會遺失資料
   $("#who").addEventListener("input", e => ls.set("who", e.target.value.trim()));
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button[data-chkall]");
+    if (!b) return;
+    ls.set("uiChkAll", b.dataset.chkall === "1");
+    refreshWork();
+  });
+  /* 熟手模式：收起各頁固定說明、首頁標語語錄與「下班前的小確認」；只存在這台裝置，不影響其他同仁 */
+  const xpOn = () => !!ls.get("uiExpert", false);
+  document.documentElement.classList.toggle("xpert", xpOn());
+  $("#xpert").checked = xpOn();
+  $("#xpert").addEventListener("change", e => {
+    ls.set("uiExpert", e.target.checked);
+    document.documentElement.classList.toggle("xpert", e.target.checked);
+  });
 
   /* ---------- 下載檔案 ---------- */
   async function saveBlob(blob, fname) {
@@ -1674,7 +1701,7 @@ dialog.dlg{border-radius:20px}
   }
   /** 服務費參考試算的說明表 */
   function estHtml(p, est) {
-    if (!est) return '<p class="hint" style="margin:0">輸入預估建造費用，依《機關委託技術服務廠商評選及計費辦法》附表分段累進試算。</p>';
+    if (!est) return '<p class="hint xp" style="margin:0">輸入預估建造費用，依《機關委託技術服務廠商評選及計費辦法》附表分段累進試算。</p>';
     const rows = est.rows
       .map(
         r =>
@@ -2072,8 +2099,9 @@ dialog.dlg{border-radius:20px}
         head = c !== cat ? ((cat = c), `<tr><th colspan="3">${esc(c)}</th></tr>`) : "";
       const opts = E.OPTIONS[key];
       const ctl =
-        key === "holidays" || key === "makeups"
-          ? `<textarea data-s="${key}" rows="${key === "holidays" ? 8 : 2}" aria-label="${esc(label)}" class="ta">${esc(v)}</textarea>`
+        key === "holidays" || key === "makeups" || key === "accChiefs"
+          ? `<textarea data-s="${key}" rows="${key === "holidays" ? 8 : key === "accChiefs" ? 3 : 2}" ` +
+            `aria-label="${esc(label)}" class="ta">${esc(v)}</textarea>`
           : opts
             ? `<select data-s="${key}" aria-label="${esc(label)}"><option value="">（不勾選）` +
               `</option>${opts.map(o => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`
@@ -2257,9 +2285,24 @@ dialog.dlg{border-radius:20px}
     const p = st.projects[st.cur] || {};
     return (((ph === "tech" ? (p.tech || {}).ms : (p.chk || {}).items) || {})[r.key] || {}).flow || {};
   }
+  /* 檢核清單預設只看要處理的：已完成、不適用先收起（這台裝置可切換「顯示全部」）；
+     這次開啟時剛改過的列不收起，方便接著填完成日期或文號 */
+  const chkKeep = new Set(),
+    keepKey = (ph, key) => `${st.cur}:${ph}:${key}`;
   function rowTable(rows, ph) {
+    const showAll = !!ls.get("uiChkAll", false),
+      fold = r => !showAll && !r.open && !chkKeep.has(keepKey(ph, String(r.key))),
+      nFold = rows.filter(fold).length,
+      nClosed = rows.filter(r => !r.open).length;
+    const foldLine = nFold
+      ? `<p class="hint chkfold">已收起 ${nFold} 項已完成或不適用。` +
+        `<button type="button" class="link" data-chkall="1">顯示全部</button></p>`
+      : showAll && nClosed
+        ? `<p class="hint chkfold"><button type="button" class="link" data-chkall="0">只看要處理的</button>（收起已完成、不適用）</p>`
+        : "";
     return (
-      `<table class="stack"><thead><tr><th style="width:2.5em">#</th><th>事項</th><th ` +
+      foldLine +
+      `<table class="stack${nFold && nFold === rows.length ? " s-hide" : ""}"><thead><tr><th style="width:2.5em">#</th><th>事項</th><th ` +
       `style="width:8.5em">應完成日</th><th style="width:7em">主辦</th><th style="width:11em">狀態</th><th ` +
       `style="width:9.5em">完成日期</th><th style="width:9em">備註／文號</th></tr></thead><tbody>
   ${rows
@@ -2269,7 +2312,7 @@ dialog.dlg{border-radius:20px}
       return (
         `<tr class="${
           r.s === "已完成" ? "s-done" : r.open && r.left !== null && r.left < 0 ? "s-l" + "ate" : ""
-        }"><td data-l="#">${esc(String(n))}</td>
+        }${fold(r) ? " s-hide" : ""}"><td data-l="#">${esc(String(n))}</td>
     <td data-l="事項">${esc(r.item)}<div class="hint"` +
         `>${esc([r.when, r.basis].filter(Boolean).join("｜"))}</div>${
           r.autoNote ? `<div class="hint ` + `autonote">⚙ ${esc(r.autoNote)}</div>` : ""
@@ -2346,6 +2389,7 @@ dialog.dlg{border-radius:20px}
     const it = LC.store(p, { phase: t.dataset.ph, key: t.dataset.ph === "tech" ? t.dataset.key : +t.dataset.key });
     if (t.value === "") delete it[t.dataset.f];
     else it[t.dataset.f] = t.value;
+    chkKeep.add(keepKey(t.dataset.ph, t.dataset.key));
     if (t.dataset.f === "s" && t.value === "已完成" && !it.d) it.d = C.today();
     if (t.dataset.f === "s" || t.dataset.f === "d") syncFlowWithList(it);
     if (t.dataset.f === "d" && t.value && (!it.s || it.s === "未辦" || it.s === "辦理中")) it.s = "已完成";
@@ -2590,7 +2634,7 @@ dialog.dlg{border-radius:20px}
       `${!sn && !C.valid(t.sign) ? "disabled" : ""}><span><b>鎖定正式簽約內容快照</b>` +
       `<span class="hint">填妥簽約日後勾選，避免日後修改學校設定影響本案期限；取消鎖定需再確認一次。` +
       `${!sn && !C.valid(t.sign) ? "（請先填簽約日）" : ""}</span></span></label>`;
-    host.innerHTML = `${lock}<p class="note">依技術服務契約（第7、8條）與「學校設定」的日數，自動計算建築師／技術顧問應交付的期限，<!--
+    host.innerHTML = `${lock}<p class="note xp">依技術服務契約（第7、8條）與「學校設定」的日數，自動計算建築師／技術顧問應交付的期限，<!--
   -->以及學校應完成審查的期限。日數以<b>${esc(unit)}</b>計（不計週六、日及設定中的放假日）；「自通知指定之日起」當日算入，「收到後」次日起算。</p>
   <div class="kd">
     ${scopeSel}
@@ -2603,7 +2647,7 @@ dialog.dlg{border-radius:20px}
       <input id="tt-start" data-tt="start" type="date" value="${esc(t.start || "")}"><span class="hint">期限多由此日起算</span></div>
   </div>
   ${lockBox}
-  ${p.super === "是" ? `<p class="note">本案委託監造：監造期間自通知指定之日起至工程全部驗收合格止；「施工」與「竣工驗收」頁中的「監造」即為本廠商。</p>` : ""}
+  ${p.super === "是" ? `<p class="note xp">本案委託監造：監造期間自通知指定之日起至工程全部驗收合格止；「施工」與「竣工驗收」頁中的「監造」即為本廠商。</p>` : ""}
   <h3 class="stg">履約期程<small>${ev.techDone}／${ev.techTotal}</small></h3>
   ${ev.tech.length ? rowTable(ev.tech, "tech") : '<p class="note">目前沒有適用的期程項目。</p>'}`;
   }
@@ -2760,7 +2804,7 @@ dialog.dlg{border-radius:20px}
     <tr><th>現行預定竣工日</th><td><b>${pl.date ? esc(C.roc(pl.date)) : "—"}</b>${pl.manual ? `<span class="tagc warn">手動覆寫</span>` : ""}` +
           `<div class="hint">${esc(planHow)}</div></td></tr></table></div>`
         : "";
-    host.innerHTML = `<p class="note">施工是另一份工程採購契約（營造廠）。這裡記錄施工廠商與工期，自動算出預定竣工日，<!--
+    host.innerHTML = `<p class="note xp">施工是另一份工程採購契約（營造廠）。這裡記錄施工廠商與工期，自動算出預定竣工日，<!--
   -->並帶入「竣工驗收至保固」的第 1 項。</p>${durBox}
   <h3 class="stg">施工廠商與契約</h3>
   <div class="kd">
@@ -2803,7 +2847,7 @@ dialog.dlg{border-radius:20px}
     <th style="width:14em">處理方式</th><th style="width:6em">淨增天數</th><th style="width:4em"></th></tr></thead>
   <tbody>${stopRows}</tbody></table>
   <button type="button" class="ghost" data-spadd="1" style="margin-top:8px">＋ 新增停工紀錄</button>
-  <p class="hint">停工日早於竣工期限、還沒填復工日時，期限旁標示「停工中（原期限待核對）」，不列入正式逾期。</p>
+  <p class="hint xp">停工日早於竣工期限、還沒填復工日時，期限旁標示「停工中（原期限待核對）」，不列入正式逾期。</p>
   <div class="calc" style="margin-top:18px"><span>預定竣工日</span><b>${ev.plan.date ? esc(C.roc(ev.plan.date)) : "—"}</b>
     <span>${esc(planHow)}${ev.plan.halted ? `<b class="danger">　停工中（原期限待核對）</b>` : ""}</span></div>`;
   }
@@ -2904,7 +2948,7 @@ dialog.dlg{border-radius:20px}
         (!list.length ? `<span class="hint">依本案初驗選擇，第一場是「${esc(nx.kind)}」</span>` : "")
       : `<span class="hint">本案已驗收合格，不需要再新增場次。</span>`;
     return `<h3 class="stg" id="sessH">驗收場次<small>初驗、驗收、複驗分場記錄；預定日期、實際辦理日、合格日分開</small></h3>
-  <p class="note">在「公文簽稿」的簽請辦理驗收填日期、時間、地點，這裡就會有一場，驗收通知直接引用。辦完後填「實際辦理日」與結果：<!--
+  <p class="note xp">在「公文簽稿」的簽請辦理驗收填日期、時間、地點，這裡就會有一場，驗收通知直接引用。辦完後填「實際辦理日」與結果：<!--
   -->不合格時填缺失項目與改正期限，限期改正函和複驗追蹤都會引用；合格時按「登錄為合格日」。</p>
   ${
     list.length
@@ -2927,8 +2971,8 @@ dialog.dlg{border-radius:20px}
       kind: ss.next.kind,
       re: ss.next.re,
       date: "",
-      time: last.time || "上午9時30分",
-      place: last.place || "本校工程現場",
+      time: last.time || String(st.school.accTime || "").trim() || "上午9時30分",
+      place: last.place || String(st.school.accPlace || "").trim() || "本校工程現場",
       held: "",
       result: "",
     };
@@ -3012,7 +3056,7 @@ dialog.dlg{border-radius:20px}
     const rulesHtml =
       `<details class="rules"${nRules ? " open" : ""}>
     <summary>依本案施工契約調整期限${nRules ? `（已調整 ${nRules} 項）` : ""}</summary>
-    <p class="note">預設依臺北市驗收基準：日曆天、第一天不算（行政程序法第48條）、末日遇假日順延。本案工程契約另有約定時才需要改。</p>
+    <p class="note xp">預設依臺北市驗收基準：日曆天、第一天不算（行政程序法第48條）、末日遇假日順延。本案工程契約另有約定時才需要改。</p>
     <table class="stack"><thead><tr><th>事項</th><th style="width:7em">日數</th><th style="width:8em">` +
       `單位</th><th style="width:7em">當日算入</th></tr>
     </thead><tbody>${adj.map(ruleRow).join("")}</tbody></table></details>`;
@@ -3035,13 +3079,13 @@ dialog.dlg{border-radius:20px}
     host.innerHTML = `<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
     <div class="bar" style="width:220px"><i style="width:${ev.pct}%"></i></div><b>${ev.pct}%</b>
     <span class="note">已完成 ${ev.done}／${ev.total} 項</span></div>
-  <p class="note">依「B.3完工驗收階段」資料夾（臺北市政府所屬各機關工程施工及驗收基準第17～29點、臺北市工程採購契約）整理；<!--
+  <p class="note xp">依「B.3完工驗收階段」資料夾（臺北市政府所屬各機關工程施工及驗收基準第17～29點、臺北市工程採購契約）整理；<!--
   -->期限以日曆天計，末日遇放假日順延。保固階段依工程契約範本補列，請以本案契約為準。「主辦」中的廠商指施工廠商，監造指監造單位。</p>
   <div class="calc"><span>預定竣工日（由「施工」頁帶入）</span><b>${all.plan.date ? esc(C.roc(all.plan.date)) : "—"}</b>
     ${all.plan.halted ? '<b class="danger">停工中（原期限待核對）</b>' : ""}
     <button type="button" class="link" data-goto2="build">到施工頁設定</button></div>
   <h3 class="stg">關鍵日期<small>照時間順序填日期即可</small></h3>
-  <p class="note">每填一個日期，它之前的例行項目會自動標為完成（狀態顯示「自動」）；依初驗選擇與預算金額，免初驗、未達查核金額的項目自動排除。<!--
+  <p class="note xp">每填一個日期，它之前的例行項目會自動標為完成（狀態顯示「自動」）；依初驗選擇與預算金額，免初驗、未達查核金額的項目自動排除。<!--
   -->只有例外狀況（驗收不合格、保固瑕疵）需要在下方清單手動改狀態；任何一項都可以手動改，改回「自動」即恢復判斷。</p>
   <div class="kd">${preSel}${C.DATES.map(dateBox).join("")}</div>
   ${sessHtml(p)}
@@ -3287,10 +3331,10 @@ dialog.dlg{border-radius:20px}
   }
   function quoteHtml(today) {
     if (!ls.get("uiQuote", true))
-      return `<p class="quote off"><button type="button" class="link" data-quote="on">開啟每日暖心語錄</button></p>`;
+      return `<p class="quote off xp"><button type="button" class="link" data-quote="on">開啟每日暖心語錄</button></p>`;
     const n = Math.floor(Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1, +today.slice(8, 10)) / 864e5);
     return (
-      `<p class="quote">「${esc(QUOTES[n % QUOTES.length])}」` +
+      `<p class="quote xp">「${esc(QUOTES[n % QUOTES.length])}」` +
       `<button type="button" class="link" data-quote="off" aria-label="關閉語錄（每日暖心語錄）">關閉語錄</button></p>`
     );
   }
@@ -3318,7 +3362,7 @@ dialog.dlg{border-radius:20px}
       );
     };
     return `<section class="hcard qn" aria-labelledby="qnH"><h3 id="qnH">先記下來</h3>
-      <p class="hint">電話、走廊上聽到的交代，先記一筆；只存在這台裝置。</p>
+      <p class="hint xp">電話、走廊上聽到的交代，先記一筆；只存在這台裝置。</p>
       <textarea id="qnText" class="ta" rows="2" aria-label="記事內容" placeholder="例：屋頂防水廠商說週四補送竣工圖"></textarea>
       <div class="tools" style="margin:6px 0 0"><select id="qnPid" class="inp" aria-label="相關工程（選填）" style="width:auto;max-width:100%">
         <option value="">（不指定工程）</option>${opts}</select>
@@ -3428,7 +3472,7 @@ dialog.dlg{border-radius:20px}
       notes ? `「先記下來」還有 <b>${notes}</b> 則未處理` : "「先記下來」都處理完了 ✓",
     ];
     if (!ls.get("who", "")) checks.push("左下「你的名字」還沒填，修改紀錄會看不出是誰");
-    return `<section class="hcard eod" aria-labelledby="eodH"><h3 id="eodH">下班前的小確認</h3>
+    return `<section class="hcard eod xp" aria-labelledby="eodH"><h3 id="eodH">下班前的小確認</h3>
       <ul class="eodc">${checks.map(c => `<li>${c}</li>`).join("")}</ul>
       ${block("明天", tmr)}${nwd !== tmr ? block("下一個工作日", nwd) : ""}</section>`;
   }
@@ -3449,7 +3493,7 @@ dialog.dlg{border-radius:20px}
     return `<section class="card ovcard"><div class="dashtop"><h2 style="margin:0">我的工程進度總覽</h2>
       <div class="tools"><button class="ghost" id="xlsBtn" type="button">匯出 Excel 報表</button>
       <span class="msg" id="xlsMsg" role="status"></span></div></div>
-      <p class="note">逾期的排最前面，其餘依最近期限排序。點一列直接開到該工程的下一步。</p>
+      <p class="note xp">逾期的排最前面，其餘依最近期限排序。點一列直接開到該工程的下一步。</p>
       <table class="stack"><thead><tr><th>工程</th><th>目前階段</th><th>下一步</th><th style="width:8em">最近期限</th>
       <th style="width:6em">逾期項</th></tr></thead><tbody>${list.map(row).join("")}</tbody></table></section>`;
   }
@@ -3562,7 +3606,7 @@ dialog.dlg{border-radius:20px}
       card("in", "c-in", "輪到校內", ins.length, "可以安排辦理") +
       card("wait", "c-wait", "等待他人", wait.length, nofollow ? `${nofollow} 件未設追蹤日` : "已安排追蹤") +
       card("done", "c-done", "本週已完成", done.length, "依完成日期") +
-      `</div>${gapsHtml(list, nPri)}<details class="def"><summary>這些數字怎麼算？</summary>優先處理：契約期限已過或 3 日內到期的事項，加上追蹤日到了的表件` +
+      `</div>${gapsHtml(list, nPri)}<details class="def xp"><summary>這些數字怎麼算？</summary>優先處理：契約期限已過或 3 日內到期的事項，加上追蹤日到了的表件` +
       `（和下方「優先處理」清單相同）。輪到校內：表件流向登錄在學校承辦或校內核章。等待他人：流向登錄在廠商、監造等單位，` +
       `還沒到追蹤日、契約期限也還沒過。本週已完成：星期一起在清單填了完成日期，或流向標為已辦結的表件。${stale}</details>` +
       (lp
@@ -3582,7 +3626,7 @@ dialog.dlg{border-radius:20px}
           `</small></summary>` +
           (wait.length
             ? `<ul class="todo">${wait.map(waitLi).join("")}</ul>` +
-              `<p class="hint">已記錄下次追蹤日期的事項，可以先安排其他工作；追蹤日或契約期限一到，會自動移到「優先處理」。</p>`
+              `<p class="hint xp">已記錄下次追蹤日期的事項，可以先安排其他工作；追蹤日或契約期限一到，會自動移到「優先處理」。</p>`
             : `<p class="note">目前沒有在等別人回覆的表件。</p>`) +
           `</details>`
         : "") +
@@ -3620,8 +3664,8 @@ dialog.dlg{border-radius:20px}
     const deskOpen = !!st.deskOpen;
     $("#dashBody").innerHTML = `<section class="home">
       <div class="hello"><h2>${greet()}${who ? "，" + esc(who) : ""}</h2>
-        <p class="slogan">校園的美好，由我們一起打造。</p>
-        <p class="slogan2">讓繁瑣的行政交給系統，讓用心的你留一點時間給自己。</p>
+        <p class="slogan xp">校園的美好，由我們一起打造。</p>
+        <p class="slogan2 xp">讓繁瑣的行政交給系統，讓用心的你留一點時間給自己。</p>
         <p class="hint">今天 ${esc(rocW(today))}・共 ${list.length} 件工程</p>${quoteHtml(today)}</div>
       ${list.length ? cardsHtml(list, items, today) : ""}
       <div class="homegrid">${priHtml}${quickHtml(list)}${eodHtml(items, today)}</div></section>
@@ -5618,7 +5662,7 @@ dialog.dlg{border-radius:20px}
       `data-on="${g.on ? "" : "1"}">${g.on ? "關閉" : "開啟"}</button><button class="ghost" ` +
       `type="button" data-sh="test">現在寄一封測試信</button></div>`;
     box.innerHTML =
-      `<p class="note">${intro}</p>
+      `<p class="note xp">${intro}</p>
   ${s.lastError ? `<div class="banner">同步問題：${esc(s.lastError)}</div>` : ""}
   <div class="svc">${calRow}${docRow}${mailRow}${siteRow(s)}</div>
   <h3 class="stg">名單<small>勾選或取消會立即生效</small></h3>
@@ -6053,7 +6097,9 @@ dialog.dlg{border-radius:20px}
                 .map(o => `<option ${o === g.values[k] ? "selected" : ""}>${esc(o)}</option>`)
                 .join("")}</select>`
             : `<input id="gv-${k}" data-gv="${k}" type="${type}" ` +
-              `value="${esc(g.values[k])}"${/元/.test(label) ? ' inputmode="numeric"' : ""}>`;
+              `value="${esc(g.values[k])}"${/元/.test(label) ? ' inputmode="numeric"' : ""}` +
+              `${opts && opts.length ? ` list="gvl-${k}" autocomplete="off"` : ""}>` +
+              (opts && opts.length ? `<datalist id="gvl-${k}">${opts.map(o => `<option value="${esc(o)}">`).join("")}</datalist>` : "");
       return `<div class="f"><label for="gv-${k}">${esc(label)}</label>${ctl}${hint ? `<span class="hint">${esc(hint)}</span>` : ""}</div>`;
     };
     const ct = p.contact || {};
@@ -6064,11 +6110,11 @@ dialog.dlg{border-radius:20px}
           `<div class="f"><label for="ct-tel">本案聯絡電話</label><input id="ct-tel" data-ct="tel" type="text" ` +
           `value="${esc(ct.tel || "")}" placeholder="${esc(
             [st.school.contactTel, st.school.contactExt ? "分機" + st.school.contactExt : ""].filter(Boolean).join(" ") || "（學校設定未填）"
-          )}"></div><p class="hint">留空＝用「學校設定」的公務聯絡人；代理人或特定案件改這裡，只影響本案。` +
+          )}"></div><p class="hint xp">留空＝用「學校設定」的公務聯絡人；代理人或特定案件改這裡，只影響本案。` +
           `左下「你的名字」是系統修改紀錄用的，和公文上的聯絡人分開。</p></div>`
         : "";
     const isLetter = g.doc.kind === "函";
-    host.innerHTML = `<p class="note">依這個工程的資料自動帶入的草稿，可以複製到公文系統，或下載 Word。「○○」是還缺的資料，<!--
+    host.innerHTML = `<p class="note xp">依這個工程的資料自動帶入的草稿，可以複製到公文系統，或下載 Word。「○○」是還缺的資料，<!--
   -->可在左側補填（會存在這個工程，記得暫存）。內容請依學校公文規定修改後再陳核。</p>
   <div class="seg" role="group" aria-label="簽稿種類">${kinds}</div>
   ${govSessHtml(g, p)}<div id="govNotes">${govNotes(g)}</div>

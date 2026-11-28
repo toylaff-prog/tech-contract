@@ -1240,6 +1240,74 @@ def t25_scenarios(B):
             "沿用去年改棟別 → 下載前列出已改／系統改年度／沿用／仍待核對；代理人在頁首看到上次談話、等誰、追蹤日")
 
 
+def t27_expert(B):
+    """熟手模式、檢核清單只看要處理的、學校設定驗收常用值"""
+    school = {"accTime": "下午2時", "accPlace": "活動中心", "accChiefs": "張主任\n李組長、張主任", "accCo": "監造單位", "accSup": "會計室"}
+    pa = proj(name="熟手甲", entryStage="build", build=dict(ACC_BUILD), chk={"dates": dict(ACC_DATES)})
+    pb = proj(name="預設乙", entryStage="build", build=dict(ACC_BUILD), chk={"dates": dict(ACC_DATES)})
+    pg = B.local({"pA": pa}, school=school)
+    # 1. 熟手模式：預設關閉；勾選後收起說明、只存在這台裝置
+    ensure(pg.locator(".slogan").is_visible() and pg.locator(".hcard.eod").is_visible(), "預設顯示標語與下班前的小確認")
+    pg.check("#xpert")
+    ensure(not pg.locator(".slogan").is_visible() and not pg.locator(".hcard.eod").is_visible(), "熟手模式收起標語與小確認")
+    ensure(pg.locator("#dashBody .home h2").is_visible() and pg.locator(".ovcard").is_visible(), "問候、進度總覽仍在")
+    ensure(pg.locator(".hcard.qn").is_visible() and pg.locator(".hcard.pri").is_visible(), "先記下來、優先處理不收起")
+    open_project(pg, "pA", "gov")
+    ensure(not pg.locator("#govBody > p.note").first.is_visible(), "公文簽稿說明收起")
+    pg.reload()
+    pg.wait_for_selector('#plist button[data-id="pA"]', timeout=15000)
+    pg.click('#mainNav button[data-v="dash"]')
+    ensure(pg.is_checked("#xpert") and not pg.locator(".slogan").is_visible(), "重開仍是熟手模式")
+    pg.uncheck("#xpert")
+    ensure(pg.locator(".slogan").is_visible(), "取消後恢復說明")
+    # 2. 學校設定的驗收常用值帶入簽、函
+    open_project(pg, "pA", "gov")
+    gov_doc(pg, "acceptReq")
+    vals = [pg.input_value(f"#gv-{k}") for k in ("accTime", "place", "co", "sup")]
+    ensure(vals == ["下午2時", "活動中心", "監造單位", "會計室"], f"簽請辦理驗收帶入學校預設：{vals}")
+    opts = pg.evaluate("[...document.querySelectorAll('#gvl-chief option')].map(o => o.value)")
+    ensure(opts == ["張主任", "李組長"], f"主驗人員可從名單選（去重）：{opts}")
+    pg.fill("#gv-chief", "李組長")
+    ensure("擬請指派李組長為主驗人員" in pg.locator("#govText").inner_text(), "選了名單上的主驗人員")
+    gov_doc(pg, "acceptNotice")
+    ensure(pg.input_value("#gv-accTime") == "下午2時" and pg.input_value("#gv-place") == "活動中心", "驗收通知同一場預設")
+    open_project(pg, "pA", "chk")
+    pg.click("#chkBody button[data-ssadd]")
+    pg.wait_for_timeout(100)
+    ss = saved(pg)["pA"]["chk"]["sess"]
+    ensure(ss and ss[0]["time"] == "下午2時" and ss[0]["place"] == "活動中心", f"竣工驗收頁新增場次也用學校預設：{ss}")
+    # 3. 檢核清單：已完成、不適用先收起，可顯示全部；剛改過的列留在畫面上
+    open_project(pg, "pA", "chk")
+    st0 = pg.evaluate("""() => { const rows = [...document.querySelectorAll('#chkBody table.stack tbody tr')]
+        .filter(tr => tr.querySelector('select[data-ph="accept"]'));
+        return { all: rows.length, hid: rows.filter(tr => tr.classList.contains('s-hide')).length }; }""")
+    ensure(st0["hid"] > 0 and st0["all"] > st0["hid"], f"已完成或不適用的列先收起：{st0}")
+    ensure("已收起" in pg.locator("#chkBody .chkfold").first.text_content(), "有收起提示")
+    pg.locator("#chkBody details[open] button[data-chkall='1']").first.click()
+    pg.wait_for_timeout(100)
+    ensure(pg.locator("#chkBody tr.s-hide").count() == 0, "顯示全部")
+    ensure(pg.locator("#chkBody button[data-chkall='0']").count() > 0, "可以再收回")
+    pg.locator("#chkBody details[open] button[data-chkall='0']").first.click()
+    pg.wait_for_timeout(100)
+    vis = pg.locator("#chkBody tr:not(.s-hide) select[data-ph='accept']")
+    key = vis.first.get_attribute("data-key")
+    vis.first.select_option("已完成")
+    pg.wait_for_timeout(100)
+    row = pg.locator(f"#chkBody select[data-ph='accept'][data-key='{key}']").locator("xpath=ancestor::tr")
+    ensure("s-hide" not in (row.get_attribute("class") or ""), "剛標完成的列留在畫面上，方便填文號")
+    pg.context.close()
+    # 學校設定沒填時用內建值
+    pg = B.local({"pB": pb})
+    open_project(pg, "pB", "gov")
+    gov_doc(pg, "acceptReq")
+    vals = [pg.input_value(f"#gv-{k}") for k in ("accTime", "place", "co", "sup")]
+    ensure(vals == ["上午9時30分", "本校工程現場", "監造單位及使用單位", "主（會）計室"], f"未設定時用內建值：{vals}")
+    ensure(pg.locator("#gvl-chief").count() == 0, "沒有名單時不顯示選單")
+    pg.context.close()
+    return ("熟手模式收起標語、小確認、公文說明，重開仍保留；學校設定下午2時・活動中心・會驗監造單位・監辦會計室帶入簽與函、"
+            "主驗可從名單選、竣工驗收頁新增場次也套用；清單已完成先收起、可顯示全部、剛改過的列不收起；未設定時用內建值")
+
+
 def main():
     srv, url = start_static()
     proc, api = start_backend()
@@ -1272,6 +1340,7 @@ def main():
             record(24, "先記下來轉成追蹤（跨裝置、失敗保留、連點只一筆）", lambda: t24_note_follow(B, api))
             record(25, "三情境：工期說明、沿用去年、代理人接電話", lambda: t25_scenarios(B))
             record(26, "既有連動回歸（預定竣工日、付款簽、發還簽）", lambda: t26_links(B))
+            record(27, "熟手模式、清單只看要處理的、驗收常用值", lambda: t27_expert(B))
             record(17, "程式碼品質檢查", t17_quality)
             B.b.close()
     finally:

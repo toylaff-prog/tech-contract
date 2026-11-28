@@ -54,7 +54,20 @@
   const SESS_DOCS = ["acceptReq", "acceptNotice"];
   const SESS_BIND = { accDate: "date", accTime: "time", place: "place" };
   const FAIL_BIND = { kind: "kind", accDate: "held", defects: "defects", due: "fixDue" };
-  const DFT = { time: "上午9時30分", place: "本校工程現場" };
+  /** 驗收預設值：學校設定「驗收公文」有填就用學校的，否則用內建值 */
+  const DFT = { time: "上午9時30分", place: "本校工程現場", co: "監造單位及使用單位", sup: "主（會）計室" };
+  function dftOf(school) {
+    const sc = school || {},
+      t = k => String(sc[k] ?? "").trim();
+    const chiefs = [...new Set(String(sc.accChiefs || "").split(/[\n、,，]+/).map(x => x.trim()).filter(Boolean))];
+    return {
+      time: t("accTime") || DFT.time,
+      place: t("accPlace") || DFT.place,
+      co: t("accCo") || DFT.co,
+      sup: t("accSup") || DFT.sup,
+      chiefs,
+    };
+  }
   const BIND_LABEL = { accDate: "日期", accTime: "時間", place: "地點" };
   const gov = (p, id) => ((p.gov = p.gov || {})[id] = p.gov[id] || {});
   const govGet = (p, id) => (p.gov || {})[id] || {};
@@ -88,7 +101,8 @@
       first = !ss.list.length;
     const leg = (k, dft) => (first && legacyAny(p, k) !== undefined ? legacyAny(p, k) : dft);
     const s = { id: "", kind: nx.kind, re: nx.re, date: leg("accDate", "") };
-    Object.assign(s, { time: leg("accTime", DFT.time), place: leg("place", DFT.place) });
+    const df = dftOf(school);
+    Object.assign(s, { time: leg("accTime", df.time), place: leg("place", df.place) });
     return { s, real: false, ss, first };
   }
   /** 一份文件上某個場次欄位的值與來源：ov＝這份另改｜legacy＝舊版草稿的值｜sess＝場次 */
@@ -162,6 +176,7 @@
       school: school.party || "本校",
       unit: school.unit || "總務處",
       proj: projName(p),
+      dft: dftOf(school),
       vendor: b.name || "",
       supervisor: p.super === "是" ? p.vendor || "" : b.supervisor || "",
       amount: b.amount,
@@ -191,11 +206,11 @@
       fields: f => [
         ["date", "簽辦日期", "date", today()],
         ["accDate", lbOf(f) + "日期", "date", "", "同一場次，驗收通知會直接引用；還沒決定就留空"],
-        ["accTime", "時間", "text", DFT.time],
-        ["place", "地點", "text", DFT.place],
-        ["chief", "主驗人員", "text", "", "不得為承辦採購人員"],
-        ["co", "會驗人員", "text", "監造單位及使用單位"],
-        ["sup", "監辦單位", "text", "主（會）計室"],
+        ["accTime", "時間", "text", f.dft.time],
+        ["place", "地點", "text", f.dft.place],
+        ["chief", "主驗人員", "text", "", "不得為承辦採購人員", f.dft.chiefs],
+        ["co", "會驗人員", "text", f.dft.co],
+        ["sup", "監辦單位", "text", f.dft.sup],
       ],
       build: (f, v) => {
         const act = lbOf(f);
@@ -231,8 +246,8 @@
         ["date", "發文日期", "date", today()],
         ["to", "受文者", "text", f.vendor],
         ["accDate", lbOf(f) + "日期", "date", "", "與簽請辦理驗收同一場次；在這裡改也會一起改"],
-        ["accTime", "時間", "text", DFT.time],
-        ["place", "地點", "text", DFT.place],
+        ["accTime", "時間", "text", f.dft.time],
+        ["place", "地點", "text", f.dft.place],
         ["contact", "聯絡人", "text", f.contact, "預設取本案聯絡窗口或學校設定的公務聯絡人"],
         ["phone", "電話", "text", f.phone],
         ["cc", "副本", "text", [f.supervisor, "本校主（會）計室", f.audit ? "上級機關" : ""].filter(Boolean).join("、")],
