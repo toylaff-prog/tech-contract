@@ -818,6 +818,428 @@ def t17_quality():
     return f"版本 {ver}；API 設定正確；{len(files)} 個檔案最長 {max(longest.values())} 字元；sw 極簡；無已刪除機制；全程 Console 無錯誤"
 
 
+# ---------------- 20261129：同一次驗收只填一次、減填與首頁 ----------------
+def saved(pg):
+    """本機模式按暫存後讀回 tsc-local（畫面上的資料；已經存過時暫存鈕是停用的）"""
+    if pg.locator("#saveBtn").is_enabled():
+        pg.click("#saveBtn")
+        pg.wait_for_timeout(150)
+    return pg.evaluate("JSON.parse(localStorage.getItem('tsc-local')).projects")
+
+
+def gov_doc(pg, doc):
+    pg.click(f'#govBody button[data-gd="{doc}"]')
+    pg.wait_for_timeout(60)
+
+
+def tw_today():
+    import datetime
+    from zoneinfo import ZoneInfo
+    return datetime.datetime.now(ZoneInfo("Asia/Taipei")).date()
+
+
+ACC_BUILD = {"name": "△△營造有限公司", "amount": "1000000", "budget": "1000000", "start": "2026-03-02", "ext": [], "stops": []}
+ACC_DATES = {"report": "2026-05-20", "verify": "2026-05-22", "docs": "2026-05-25"}
+
+
+def t18_session_shared(B):
+    p = proj(name="須初驗小工程", title="須初驗測試", entryStage="chk", build=dict(ACC_BUILD),
+             chk={"preMode": "required", "dates": dict(ACC_DATES)})
+    old = proj(name="舊案兩份草稿", title="舊案", entryStage="chk", build=dict(ACC_BUILD), chk={"dates": dict(ACC_DATES)},
+               gov={"acceptReq": {"accDate": "2026-07-01", "accTime": "下午2時", "place": "活動中心"},
+                    "acceptNotice": {"accDate": "2026-07-01", "accTime": "上午10時", "place": "活動中心"}})
+    pg = B.local({"pS": p, "pOld": old})
+    open_project(pg, "pS", "gov")
+    gov_doc(pg, "acceptReq")
+    lab = pg.locator('label[for="gv-accDate"]').inner_text()
+    ensure(lab == "初驗日期", f"預算 100 萬、個案選須初驗：請示簽應為「初驗日期」，實際「{lab}」")
+    ensure(pg.locator("#gv-accDate").input_value() == "", "尚未決定的日期保留空白")
+    pg.fill("#gv-accDate", "2026-06-01")
+    pg.fill("#gv-accTime", "下午2時")
+    pg.fill("#gv-place", "活動中心")
+    gov_doc(pg, "acceptNotice")
+    vals = [pg.input_value(x) for x in ("#gv-accDate", "#gv-accTime", "#gv-place")]
+    ensure(vals == ["2026-06-01", "下午2時", "活動中心"], f"通知函應引用同一場次：{vals}")
+    txt = pg.locator("#govText").inner_text()
+    ensure("115年6月1日下午2時辦理初驗" in txt and "初驗地點：活動中心" in txt, "通知函主旨、說明應一致：" + txt[:120])
+    _, data = download(pg, '#govBody button[data-gword]')
+    plain = docx_check(data)
+    ensure("115年6月1日下午2時辦理初驗" in plain and "初驗地點：活動中心" in plain, "通知函 Word 應一致")
+    pg.click('#govBody button[data-gissue]')
+    ensure("已登錄這一版" in pg.locator("#govMsg").inner_text(), "應可登錄已發文")
+    # 改期：在請示簽改時間，未另改的通知跟著改；已發文版本保留並提醒
+    gov_doc(pg, "acceptReq")
+    pg.fill("#gv-accTime", "下午3時")
+    gov_doc(pg, "acceptNotice")
+    ensure(pg.input_value("#gv-accTime") == "下午3時", "改期後，仍引用該場次的通知應跟著改")
+    notes = pg.locator("#govNotes").inner_text()
+    ensure("已發文" in notes and "下午2時" in notes and "下午3時" in notes, "應提醒已發出的通知與目前場次不同：" + notes)
+    pg.click("#govNotes button[data-gview]")
+    ensure("下午2時" in pg.locator(".issuedtxt").first.inner_text(), "已發文版本應照原內容查閱")
+    _, data2 = download(pg, '#govBody button[data-gsword]')
+    plain2 = docx_check(data2)
+    ensure("下午2時" in plain2 and "下午3時" not in plain2, "已發文版本的 Word 照原內容")
+    ps = saved(pg)
+    ss = ps["pS"]["chk"]["sess"]
+    ensure(len(ss) == 1 and ss[0]["kind"] == "初驗" and ss[0]["time"] == "下午3時" and ss[0]["date"] == "2026-06-01",
+           f"場次只存一次：{ss}")
+    ensure(not any(k in ps["pS"]["gov"].get("acceptNotice", {}) for k in ("accDate", "accTime", "place")), "通知函不另存日期")
+    # 舊案兩份草稿時間不同：列出兩值供選擇，不改動既有內容
+    open_project(pg, "pOld", "gov")
+    gov_doc(pg, "acceptNotice")
+    ensure(pg.input_value("#gv-accTime") == "上午10時", "舊草稿的人工值應保留")
+    n2 = pg.locator("#govNotes").inner_text()
+    ensure("上午10時" in n2 and "下午2時" in n2, "應列出兩份草稿的值：" + n2)
+    pg.click('#govNotes button[data-gres="sync"]')
+    ensure(pg.input_value("#gv-accTime") == "下午2時", "選擇後兩份一致")
+    gov_doc(pg, "acceptReq")
+    ensure(pg.input_value("#gv-accTime") == "下午2時" and "另改" not in pg.locator("#govNotes").inner_text(), "請示簽不受影響")
+    pg.context.close()
+    return ("請示簽 115.06.01 下午2時 活動中心 → 通知函輸入欄、主旨、說明、Word 一致；改成下午3時，通知跟著改、"
+            "已發文版本保留原內容（可查閱、可下載）並提醒；舊案兩份草稿不同時列出兩值，選擇後一致")
+
+
+def t19_pre_rounds(B):
+    p = proj(name="須初驗小工程", title="須初驗測試", entryStage="chk", build=dict(ACC_BUILD),
+             chk={"preMode": "required", "dates": dict(ACC_DATES)})
+    big = proj(name="大工程免初驗", title="大工程", entryStage="chk",
+               build=dict(ACC_BUILD, amount="30000000", budget="30000000"), chk={"preMode": "exempt", "dates": dict(ACC_DATES)})
+    small = proj(name="小工程依建議", title="小工程", entryStage="chk", build=dict(ACC_BUILD), chk={"dates": dict(ACC_DATES)})
+    pg = B.local({"pS": p, "pBig": big, "pSm": small})
+    open_project(pg, "pS", "gov")
+    gov_doc(pg, "acceptReq")
+    pg.fill("#gv-accDate", "2026-06-01")
+    pg.fill("#gv-place", "活動中心")
+    open_project(pg, "pS", "chk")
+    row = "table.sess tbody tr:nth-child(1)"
+    ensure("初驗" in pg.locator(f"{row} td").first.inner_text(), "竣工驗收頁的驗收場次應有初驗")
+    pg.click(f"{row} button[data-ssame]")
+    pg.select_option(f"{row} select[data-sf=result]", "合格")
+    pg.click(f"{row} button[data-spass]")
+    ensure(pg.input_value("#cd-pre") == "2026-06-01", "一鍵登錄初驗合格日")
+    open_project(pg, "pS", "gov")
+    gov_doc(pg, "acceptReq")
+    lab = pg.locator('label[for="gv-accDate"]').inner_text()
+    ensure(lab == "驗收日期" and pg.input_value("#gv-accDate") == "", f"初驗合格後另排正式驗收（{lab}），日期留空")
+    ensure("已於115年6月1日初驗合格" in pg.locator("#govText").inner_text(), "請示簽說明應帶初驗合格日")
+    pg.fill("#gv-accDate", "2026-06-15")
+    open_project(pg, "pS", "chk")
+    rows = pg.locator("table.sess tbody tr")
+    ensure(rows.count() == 2, f"初驗與正式驗收分場保存：{rows.count()}")
+    ensure(pg.input_value("table.sess tbody tr:nth-child(1) input[data-sf=held]") == "2026-06-01", "先前的初驗日期仍可查")
+    # 高於門檻但個案選免初驗；低於門檻依金額建議
+    out = []
+    for pid, want in (("pBig", "驗收"), ("pSm", "驗收")):
+        open_project(pg, pid, "gov")
+        gov_doc(pg, "acceptReq")
+        lab = pg.locator('label[for="gv-accDate"]').inner_text()
+        ensure(lab == want + "日期", f"{pid}：應為「{want}日期」，實際「{lab}」")
+        pg.fill("#gv-accDate", "2026-06-10")
+        ensure("辦理驗收" in pg.locator("#govText").inner_text(), f"{pid} 簽函應稱驗收")
+        out.append(pid)
+    ps = saved(pg)
+    ensure(ps["pBig"]["chk"]["sess"][0]["kind"] == "驗收", "免初驗的第一場是驗收")
+    ensure([s["kind"] for s in ps["pS"]["chk"]["sess"]] == ["初驗", "驗收"], "須初驗：初驗、驗收兩場")
+    pg.context.close()
+    return "低於門檻選須初驗 → 第一次請示與通知印「初驗」；初驗合格一鍵登錄後另排驗收、初驗日期仍可查；高於門檻選免初驗 → 驗收"
+
+
+def t20_fail_fix(B):
+    p = proj(name="不合格工程", title="不合格測試", entryStage="chk", build=dict(ACC_BUILD),
+             chk={"preMode": "required", "dates": dict(ACC_DATES)})
+    oldc = proj(name="舊案無不合格紀錄", title="舊案", entryStage="chk", build=dict(ACC_BUILD),
+                chk={"dates": dict(ACC_DATES, pre="2026-06-02", accept="2026-06-09")})
+    pg = B.local({"pF": p, "pO": oldc})
+    open_project(pg, "pF", "gov")
+    gov_doc(pg, "acceptReq")
+    pg.fill("#gv-accDate", "2026-06-01")
+    open_project(pg, "pF", "chk")
+    r1 = "table.sess tbody tr:nth-child(1)"
+    pg.click(f"{r1} button[data-ssame]")
+    pg.select_option(f"{r1} select[data-sf=result]", "不合格")
+    pg.fill(f"{r1} textarea[data-sf=defects]", "屋頂排水孔未清\n欄杆螺絲鬆動")
+    pg.dispatch_event(f"{r1} textarea[data-sf=defects]", "change")
+    pg.fill(f"{r1} input[data-sf=fixDue]", "2026-06-04")
+    pg.dispatch_event(f"{r1} input[data-sf=fixDue]", "change")
+    open_project(pg, "pF", "gov")
+    gov_doc(pg, "fixNotice")
+    v = [pg.input_value("#gv-accDate"), pg.input_value("#gv-defects"), pg.input_value("#gv-due")]
+    ensure(v == ["2026-06-01", "屋頂排水孔未清\n欄杆螺絲鬆動", "2026-06-04"], f"改正函引用當次不合格紀錄：{v}")
+    t = pg.locator("#govText").inner_text()
+    ensure("於115年6月1日初驗結果與契約規定不符" in t and "（二）欄杆螺絲鬆動" in t, "改正函內容：" + t[:100])
+    _, data = download(pg, '#govBody button[data-gword]')
+    ensure("115年6月4日前改正完成" in docx_check(data), "改正函 Word")
+    # 複驗合格
+    open_project(pg, "pF", "chk")
+    pg.click("button[data-ssadd]")
+    r2 = "table.sess tbody tr:nth-child(2)"
+    ensure("初驗複驗" in pg.locator(f"{r2} td").first.inner_text(), "新增的是初驗複驗")
+    pg.fill(f"{r2} input[data-sf=held]", "2026-06-05")
+    pg.dispatch_event(f"{r2} input[data-sf=held]", "change")
+    pg.select_option(f"{r2} select[data-sf=result]", "合格")
+    pg.click(f"{r2} button[data-spass]")
+    ensure(pg.input_value("#cd-pre") == "2026-06-05", "初驗合格日＝6/5 複驗合格")
+    open_project(pg, "pF", "gov")
+    gov_doc(pg, "fixNotice")
+    ensure(pg.input_value("#gv-accDate") == "2026-06-01", "複驗合格後，改正函仍引用 6/1 那一次")
+    ps = saved(pg)
+    ss = ps["pF"]["chk"]["sess"]
+    ensure([(s["held"], s["result"]) for s in ss] == [("2026-06-01", "不合格"), ("2026-06-05", "合格")], f"兩輪結果都留存：{ss}")
+    st17 = pg.evaluate("p => Lifecycle.evaluate(p, {}).accept.rows.slice(16, 18).map(r => r.s)", ps["pF"])
+    ensure(st17 == ["已完成", "已完成"], f"清單第 17、18 項應依場次推定完成：{st17}")
+    open_project(pg, "pO", "gov")
+    gov_doc(pg, "fixNotice")
+    ensure(pg.input_value("#gv-accDate") == "", "舊案沒有不合格紀錄：不應自動採初驗合格日")
+    ensure("還沒有不合格的驗收紀錄" in pg.locator("#govNotes").inner_text(), "應提示補登")
+    pg.context.close()
+    return "6/1 初驗不合格（缺失 2 項、6/4 前改正）→ 改正函與 Word 引用 6/1；6/5 複驗合格 → 初驗合格日 6/5，改正函仍引用 6/1，兩輪都留存；舊案提示補登"
+
+
+def t21_recv_date(B):
+    p = proj(name="技服收件", title="技服收件測試", vendor="甲建築師事務所", method="總包價法", fee="500000", days="30",
+             entryStage="tech", tech={"sign": "2026-05-20", "start": "2026-05-25"})
+    pg = B.local({"pT": p})
+    pg.click("#deskLazy > summary")
+    pg.click('button[data-dfilter="全部適用表件"]')
+    pg.click('button[data-form-key="tech-T1"]')
+    pg.wait_for_selector("#flowDlg[open]")
+    ensure(pg.locator("#flowRecvBox").is_hidden(), "還沒選已收件時不顯示收件日")
+    pg.select_option("#flowStatus", "已收件")
+    ensure(pg.locator("#flowRecvBox").is_visible(), "選「已收件」時應請承辦確認收件日")
+    ensure(pg.input_value("#flowRecv") == str(tw_today()), "收件日預設今天")
+    pg.fill("#flowSub", "2026-06-01")
+    pg.fill("#flowRecv", "2026-06-02")
+    pg.click("#flowSave")
+    pg.wait_for_timeout(200)
+    ps = saved(pg)
+    ms = ps["pT"]["tech"]["ms"]["T1"]
+    ensure(ms.get("r") == "2026-06-02" and ms.get("d") == "2026-06-01", f"學校收件 6/2、廠商提出 6/1 分開保存：{ms}")
+    due = pg.evaluate("p => Lifecycle.evaluate(p, Object.assign(ContractEngine.defaultSchool(), {})).tech.find(r => r.key === 'T2').due",
+                      ps["pT"])
+    ensure(due == "2026-06-09", f"審查期限依契約 5 個工作天、次日起算 → 2026-06-09，實際 {due}")
+    open_project(pg, "pT", "tech")
+    ensure(pg.input_value("#rv-T1") == "2026-06-02", "履約頁的學校收件日是同一筆")
+    # 從履約頁先填，表件追蹤也一致
+    pg.fill("#rv-T5", "2026-07-03")
+    pg.dispatch_event("#rv-T5", "change")
+    pg.click('#mainNav button[data-v="dash"]')
+    pg.click("#deskLazy > summary") if not pg.locator("#deskLazy[open]").count() else None
+    pg.click('button[data-dfilter="全部適用表件"]')
+    pg.click('button[data-form-key="tech-T5"]')
+    pg.select_option("#flowStatus", "已收件")
+    ensure(pg.input_value("#flowRecv") == "2026-07-03", "表件追蹤應帶出履約頁先填的收件日")
+    pg.click("#flowCancel")
+    pg.context.close()
+    return "廠商 6/1 提出、學校 6/2 收件、之後補登 → 收件欄 6/2、提出日 6/1 分開；審查期限 2026-06-09；履約頁先填 7/3 → 表件追蹤帶出 7/3"
+
+
+def t22_deposit(B):
+    p = proj(name="保固金", title="保固金測試", entryStage="warranty", build=dict(ACC_BUILD),
+             chk={"dates": {"accept": "2026-01-10", "years": "1", "wcheck": "2027-01-05"}})
+    pg = B.local({"pD": p})
+    open_project(pg, "pD", "gov")
+    gov_doc(pg, "payment")
+    pg.fill("#gv-deposit", "30000")
+    gov_doc(pg, "depositReturn")
+    ensure(pg.input_value("#gv-deposit") == "30000" and pg.input_value("#gv-amount") == "30000", "發還簽直接顯示原繳金額")
+    ensure("擬無息發還保固保證金新臺幣30,000元" in pg.locator("#govText").inner_text(), "全額發還主旨")
+    _, data = download(pg, '#govBody button[data-gword]')
+    ensure("新臺幣30,000元" in docx_check(data), "全額發還 Word")
+    pg.fill("#gv-keep", "10000")
+    ensure(pg.input_value("#gv-amount") == "20000", "部分發還：本次擬發還＝原繳－扣抵或續留")
+    ensure("扣抵或續留新臺幣10,000元，本次擬無息發還新臺幣20,000元" in pg.locator("#govText").inner_text(), "部分發還說明")
+    pg.fill("#depD", "2027-01-20")
+    pg.fill("#depA", "20000")
+    pg.click("button[data-deplog]")
+    ensure(pg.input_value("#gv-back") == "20000" and pg.input_value("#gv-amount") == "0", "登錄後算進先前已發還")
+    ensure("尚可發還金額為 0" in pg.locator("#govBlock").inner_text(), "避免重複計退")
+    pg.fill("#gv-keep", "")
+    ensure(pg.input_value("#gv-amount") == "10000", "續留的 1 萬元日後發還")
+    pg.fill("#gv-amount", "15000")
+    ensure("超過尚可發還金額" in pg.locator("#govBlock").inner_text() and pg.locator("button[data-gword]").is_disabled(), "超額擋下")
+    pg.fill("#gv-amount", "10000")
+    ensure(pg.locator("#govBlock").inner_text() == "", "10,000 元可產出")
+    pg.fill("#depD", "2027-02-01")
+    pg.fill("#depA", "10000")
+    pg.click("button[data-deplog]")
+    ensure("全數發還" in pg.locator("#govMsg").inner_text(), "全數發還提示")
+    pg.fill("#depA", "1000")
+    pg.click("button[data-deplog]")
+    ensure("超過尚可發還" in pg.locator("#govMsg").inner_text(), "已全數發還後不能再登錄")
+    ps = saved(pg)
+    ensure(ps["pD"]["chk"]["dates"].get("refund") == "2027-02-01", "全數發還後自動填發還日（實際辦理紀錄）")
+    ensure([x["amt"] for x in ps["pD"]["chk"]["depLog"]] == ["20000", "10000"], "發還紀錄 2 筆")
+    pg.context.close()
+    return "付款簽實繳 30,000 → 發還簽原繳 30,000；續留 1 萬時擬發還 2 萬；登錄 2 萬後擬發還 0（擋）；再發還 1 萬、超額擋下；全數發還自動填 116.02.01"
+
+
+def t23_contact_gaps_names(B):
+    school = {"contactName": "王小明", "contactTel": "02-2632-0000", "contactExt": "123"}
+    pa = proj(entryStage="build", build={"title": "活動中心屋頂防水工程", "name": "甲營造", "amount": "900000", "budget": "900000",
+                                         "start": "2026-08-01", "days": "60", "due": "2030-06-28", "ext": [], "stops": []})
+    pb = proj(entryStage="build", build={"title": "B棟外牆整修工程", "name": "乙營造", "ext": [], "stops": []})
+    pc = proj(name="中途驗收", entryStage="chk", build={"ext": [], "stops": []})
+    pg = B.local({"pA": pa, "pB": pb, "pC": pc}, school=school)
+    names = pg.locator("#plist .n").all_inner_texts()
+    ensure("活動中心屋頂防水工程" in names and "B棟外牆整修工程" in names, f"清單用施工名稱辨識：{names}")
+    ov = pg.locator(".ovcard tbody").inner_text()
+    ensure("活動中心屋頂防水工程" in ov and "B棟外牆整修工程" in ov, "總覽用同一規則")
+    gp = pg.locator(".gaps").inner_text()
+    ensure("今天無急件，另有 1 案待補資料" in gp and "B棟外牆整修工程：工程契約金額" in gp, "首頁待補資料：" + gp)
+    ensure("中途驗收" not in gp, "從驗收建檔的工程不要求回頭補施工資料")
+    pg.click(".gaps button[data-gapid]")
+    pg.wait_for_timeout(200)
+    ensure(pg.evaluate("document.activeElement.id") == "bf-amount", "點一下直接到輸入處")
+    ensure(pg.locator("#workHead h2").inner_text() == "B棟外牆整修工程", "案件頁首同一規則")
+    open_project(pg, "pA", "gov")
+    gov_doc(pg, "acceptNotice")
+    ensure(pg.input_value("#gv-contact") == "王小明" and pg.input_value("#gv-phone") == "02-2632-0000 分機123", "驗收通知預填學校聯絡人")
+    pg.fill("#ct-name", "李代理")
+    ensure(pg.input_value("#gv-contact") == "李代理", "本案改代理人")
+    open_project(pg, "pB", "gov")
+    gov_doc(pg, "acceptNotice")
+    ensure(pg.input_value("#gv-contact") == "王小明", "代理人只影響該案")
+    pg.click('#mainNav button[data-v="dash"]')
+    ensure("繼續上次辦理：B棟外牆整修工程" in pg.locator(".cont").inner_text(), "繼續上次辦理同一規則")
+    ps = saved(pg)
+    ensure(ps["pA"]["contact"] == {"name": "李代理"} and "contact" not in ps["pB"], "聯絡窗口存在該案")
+    pg.context.close()
+    return "學校設定王小明 02-2632-0000 分機123 → 驗收通知預填；甲案改李代理只影響甲案；首頁「今天無急件，另有 1 案待補資料｜B棟外牆整修工程：工程契約金額」，點一下到輸入處；清單、總覽、頁首、繼續上次辦理都顯示施工名稱"
+
+
+def t24_note_follow(B, api):
+    http_json(api + "/__reset")
+    a = login(B)
+    a.click("#newp")
+    a.fill("#newName", "追蹤測試工程")
+    a.check("#newBody input[name=entry][value=build]")
+    a.click("#newGo")
+    a.click("#saveBtn")
+    wait_saved(a)
+    pid = http_json(api + "/__debug")["projects"][0]["id"]
+    a.click('#mainNav button[data-v="dash"]')
+    text = "廠商答應週三補施工計畫"
+    a.fill("#qnText", text)
+    a.select_option("#qnPid", pid)
+    a.click("button[data-qnadd]")
+    a.click("button[data-qnfu]")
+    import datetime
+    t = tw_today()
+    wed = t + datetime.timedelta(days=((2 - t.weekday()) % 7) or 7)
+    ensure(a.input_value("select[id^=fuO-]") == "施工廠商", "預設輪到施工廠商")
+    ensure(a.input_value("input[id^=fuF-]") == str(wed), f"依「週三」帶入 {wed}，實際 {a.input_value('input[id^=fuF-]')}")
+    a.evaluate("() => { const b = document.querySelector('[data-qnfugo]'); b.click(); b.click(); }")  # 連點
+    a.wait_for_function("document.querySelector('.qn .msg') && document.querySelector('.qn .msg').textContent.includes('已轉成追蹤')",
+                        timeout=10000)
+    data = http_json(api + "/__debug")["projects"][0]["data"]
+    ensure(len(data.get("follows", [])) == 1 and data["follows"][0]["text"] == text, f"連點只建立一筆：{data.get('follows')}")
+    ensure(a.locator(".qlist .qtext").count() == 0, "轉成功後記事收起")
+    # 另一裝置：從「等待他人」找到
+    b = login(B)
+    b.click('button[data-hc="wait"]')
+    w = b.locator("details.calm").inner_text()
+    ensure(text in w and "施工廠商" in w, "另一裝置的「等待他人」應找到：" + w[:200])
+    b.context.close()
+    # 儲存失敗：保留原記事；重試只建立一筆
+    t2 = "監造說明天回覆圖說"
+    a.fill("#qnText", t2)
+    a.select_option("#qnPid", pid)
+    a.click("button[data-qnadd]")
+    a.click("button[data-qnfu]")
+    ensure(a.input_value("select[id^=fuO-]") == "監造", "提到監造時預設輪到監造")
+    n_err = len(CONSOLE_ERRORS)
+    a.route(re.compile(re.escape(api) + ".*"), lambda r: r.abort())
+    a.click("[data-qnfugo]")
+    a.wait_for_function("document.querySelector('[id^=fuM-]').textContent.includes('沒有存到')", timeout=15000)
+    ensure(a.locator(".qlist .qtext").first.inner_text() == t2, "失敗時保留原記事")
+    a.unroute(re.compile(re.escape(api) + ".*"))
+    # 故意斷線造成的「Failed to load resource」不算程式錯誤
+    CONSOLE_ERRORS[n_err:] = [e for e in CONSOLE_ERRORS[n_err:] if "ERR_FAILED" not in e]
+    a.click("[data-qnfugo]")
+    a.wait_for_function("document.querySelector('.qn .msg') && document.querySelector('.qn .msg').textContent.includes('等監造')",
+                        timeout=15000)
+    data = http_json(api + "/__debug")["projects"][0]["data"]
+    ensure([f["text"] for f in data["follows"]] == [text, t2], f"重試只多一筆：{[f['text'] for f in data['follows']]}")
+    a.context.close()
+    return f"「{text}」→ 追蹤日 {wed}、等施工廠商；連點只建立 1 筆並存到共用試算表；另一裝置「等待他人」找到；斷線時保留原記事，重試只建立 1 筆"
+
+
+def t26_links(B):
+    """既有連動回歸：施工 → 預定竣工日；驗收 → 付款簽的驗收合格日與證明書核定日；保固 → 發還簽的期滿日與會勘日"""
+    p = proj(name="連動", title="連動測試", entryStage="build",
+             build={"name": "△△營造", "amount": "5000000", "budget": "5000000", "start": "2026-01-05", "days": "60",
+                    "unit": "日曆天", "ext": [], "stops": []},
+             chk={"dates": {"report": "2026-03-05", "verify": "2026-03-06", "docs": "2026-03-15", "accept": "2026-03-30",
+                            "cert": "2026-04-08", "years": "2", "wcheck": "2028-03-20"}})
+    pg = B.local({"pL": p})
+    open_project(pg, "pL", "chk")
+    ensure("115.03.05" in pg.locator("#chkBody .calc").first.inner_text(), "竣工驗收頁應帶入施工頁的預定竣工日")
+    open_project(pg, "pL", "gov")
+    gov_doc(pg, "payment")
+    t = pg.locator("#govText").inner_text()
+    ensure("於115年3月30日驗收合格" in t and "結算驗收證明書於115年4月8日核定" in t, "付款簽帶入驗收合格日與核定日")
+    gov_doc(pg, "depositReturn")
+    ensure(pg.input_value("#gv-wEnd") == "2028-03-30" and pg.input_value("#gv-check") == "2028-03-20", "發還簽帶入保固期滿日與會勘日")
+    # 「驗收不合格，需改正複驗」改到驗收場次登錄，不把清單卡在辦理中
+    open_project(pg, "pL", "chk")
+    pg.click('button[data-exc="16,17"]')
+    pg.wait_for_timeout(200)
+    ensure(pg.evaluate("document.activeElement.dataset.sf") == "result", "應直接到驗收場次的結果欄")
+    pg.context.close()
+    return "預定竣工日 115.03.05 帶入竣工驗收頁；付款簽帶入 115.03.30 驗收合格、115.04.08 核定；發還簽帶入期滿日 117.03.30、會勘日 117.03.20"
+
+
+def t25_scenarios(B):
+    # 向主任說明工期：展延（含重複登錄的同一文號）、停工淨增、手動覆寫
+    p = proj(name="工期說明", title="工期說明測試", entryStage="build",
+             build={"name": "△△營造", "amount": "5000000", "budget": "5000000", "start": "2026-01-05", "days": "60",
+                    "unit": "日曆天", "ext": [{"d": "2026-02-10", "days": "10", "doc": "府教字第1150001號"},
+                                             {"d": "2026-02-10", "days": "10", "doc": "府教字第1150001號"},
+                                             {"d": "2026-02-20", "days": "5", "doc": "府教字第1150002號"}],
+                    "stops": [{"s": "2026-02-01", "e": "2026-02-04", "doc": "府教字第1150002號", "mode": "淨增", "days": "3"}]})
+    last = proj(name="114年度外牆整修", title="114年度外牆整修工程委託設計監造案", vendor="示範建築師事務所", method="總包價法",
+                fee="300000", days="60", plan="否", design="是", super="是", adv={"F055": "V"})
+    pg = B.local({"pW": p, "pLast": last})
+    open_project(pg, "pW", "build")
+    box = pg.locator(".durbox").inner_text()
+    for want in ("原訂竣工日", "115.03.05", "府教字第1150001號", "只計一次", "現行預定竣工日", "115.03.20"):
+        ensure(want in box, f"工期說明應含「{want}」：{box}")
+    pg.fill("#bf-due", "2026-03-31")
+    pg.dispatch_event("#bf-due", "change")
+    box2 = pg.locator(".durbox").inner_text()
+    ensure("手動覆寫" in box2 and "115.03.31" in box2 and "115.03.20" in box2, "手動覆寫時標明來源並列出計算值：" + box2)
+    # 用去年的案子辦今年：換棟別
+    open_project(pg, "pLast", "proj")
+    pg.click("#workHead button[data-newyear]")
+    pg.wait_for_function("document.querySelector('#banners').textContent.includes('已沿用')", timeout=10000)
+    pg.fill("#f-name", "115年度B棟外牆整修")
+    pg.dispatch_event("#f-name", "input")
+    pg.click("#dl")
+    pg.wait_for_selector("#dlDlg[open]")
+    s = pg.locator("#dlBody").inner_text()
+    for want in ("本年度已改", "工程簡稱", "系統已改年度或清空", "契約案名", "沿用", "計價方式", "仍待核對", "規劃設計交付期限（日）和來源相同",
+                 "乙方（得標廠商）已清空"):
+        ensure(want in s, f"下載前應列出「{want}」：{s[-400:]}")
+    pg.click("#dlDlg .dlgf button[data-close]")
+    # 代理人接電話：既有追蹤紀錄
+    c = proj(name="代理人測試", title="代理人", entryStage="chk", build={"name": "△△營造", "ext": [], "stops": []},
+             chk={"dates": {"report": "2026-11-20"}, "items": {"6": {"flow": {"status": "待送件", "owner": "施工廠商", "follow": "2026-12-03",
+                                                                                 "at": "2026-11-25T02:00:00Z", "by": "組長"},
+                                                                        "flowLog": [{"at": "2026-11-25T02:00:00Z", "by": "組長",
+                                                                                     "status": "待送件", "owner": "施工廠商",
+                                                                                     "follow": "2026-12-03",
+                                                                                     "note": "王經理說下週三前補竣工圖"}]}}})
+    pg2 = B.local({"pC": c})
+    open_project(pg2, "pC", "chk")
+    sg = pg2.locator(".sumgrid").inner_text()
+    for want in ("上次談到", "王經理說下週三前補竣工圖", "等施工廠商", "115.12.03 再追"):
+        ensure(want in sg, f"工程頁最上方應看得到「{want}」：{sg}")
+    pg.context.close()
+    pg2.context.close()
+    return ("工期說明：原訂 115.03.05、展延 15 天（重複文號只計一次）、停工同文號不重複加、現行 115.03.20，手動覆寫標明來源；"
+            "沿用去年改棟別 → 下載前列出已改／系統改年度／沿用／仍待核對；代理人在頁首看到上次談話、等誰、追蹤日")
+
+
 def main():
     srv, url = start_static()
     proc, api = start_backend()
@@ -841,6 +1263,15 @@ def main():
             record(14, "週報產出", t14_digest)
             record(15, "匯入歷年契約（辨識、附件不錯置、不同版本範本、新舊版差異）", lambda: t15_import(B))
             record(16, "沿用此案建立新年度（保留勾選、清空金額、年度往後）", lambda: t16_new_year(B))
+            record(18, "驗收請示簽→通知函同一場次（改期提醒、已發文版本保留、舊草稿兩值）", lambda: t18_session_shared(B))
+            record(19, "初驗、正式驗收分場（低於門檻選須初驗、高於門檻選免初驗）", lambda: t19_pre_rounds(B))
+            record(20, "限期改正函引用當次不合格紀錄（6/1 初驗不合格、6/5 複驗合格）", lambda: t20_fail_fix(B))
+            record(21, "表件已收件確認學校收件日 → 技服履約期限", lambda: t21_recv_date(B))
+            record(22, "保固保證金原繳帶入、部分發還、避免重複計退", lambda: t22_deposit(B))
+            record(23, "公務聯絡窗口、首頁待補資料、案件顯示名稱", lambda: t23_contact_gaps_names(B))
+            record(24, "先記下來轉成追蹤（跨裝置、失敗保留、連點只一筆）", lambda: t24_note_follow(B, api))
+            record(25, "三情境：工期說明、沿用去年、代理人接電話", lambda: t25_scenarios(B))
+            record(26, "既有連動回歸（預定竣工日、付款簽、發還簽）", lambda: t26_links(B))
             record(17, "程式碼品質檢查", t17_quality)
             B.b.close()
     finally:

@@ -32,7 +32,8 @@
   };
   // 關鍵日期（依時間先後）；填了某個日期，它之前的例行項目都推定已完成
   const DATES = [
-    ["report", "機關收受竣工報告日", "廠商報竣、監造轉核"],
+    ["vrep", "廠商報竣日（選填）", "竣工報告表所載、廠商書面通知竣工之日；和學校收件日分開記"],
+    ["report", "機關收受竣工報告日", "學校收到竣工報告（書面通知）之日；會同查證的 7 日由這天起算"],
     ["verify", "會同查證屬實日", "學校會同監造、廠商查證竣工之日"],
     ["actual", "實際竣工日", "經查證確認的竣工日期（結算驗收證明書的「實際竣工日期」）；未填時暫以查證日計算"],
     ["docs", "機關收受竣工文件日", "監造送審全部竣工文件之日"],
@@ -49,7 +50,7 @@
   // 各項的自動判斷：[推定完成的日期, 完成日期取自, 類型]
   // 類型：n 一般｜x 例外（有發生才辦）｜pre 有初驗才辦｜audit 查核金額以上才辦｜decide 依預算判斷｜w 保固起算｜m 手動
   const AUTO = [
-    ["report", ["report"], "n"],
+    ["report", ["vrep", "report"], "n"],
     ["report", ["report"], "n"],
     ["verify", ["verify"], "n"],
     ["verify", ["verify"], "n"],
@@ -271,6 +272,51 @@
     const audit = budget ? budget >= auditTh : amount >= auditTh ? true : null;
     return { base, by, pre, suggested, mode, audit, preTh, auditTh };
   }
+
+  /* ---------- 驗收場次：初驗、驗收、複驗分場保存 ----------
+     chk.sess = [{ id, kind: 初驗|驗收, re: 複驗時＝前一場不合格場次的 id, date 預定日期, time 時間, place 地點,
+                   held 實際辦理日, result: ""|合格|不合格, defects 缺失項目（一行一項）, fixDue 改正期限 }]
+     預定日期、實際辦理日、合格日分開記；合格日仍以「關鍵日期」登錄的為正式紀錄（可一鍵「同日」登錄） */
+  const sessList = chk => (Array.isArray((chk || {}).sess) ? chk.sess.filter(s => s && s.id) : []);
+  function sessLabel(s, list) {
+    if (!s) return "";
+    if (!s.re) return s.kind === "初驗" ? "初驗" : "驗收";
+    list = list || [];
+    let n = 1,
+      cur = s;
+    for (let g = 0; g < 20; g++) {
+      const prev = list.find(x => x.id === cur.re);
+      if (!prev || !prev.re) break;
+      n++;
+      cur = prev;
+    }
+    return (s.kind === "初驗" ? "初驗" : "驗收") + "複驗" + (n > 1 ? `（第${n}次）` : "");
+  }
+  /** 一場不合格之後，這一輪是否結束：同階段後續有合格的場次，或已登錄不早於該場的初驗／驗收合格日（補登舊案） */
+  function roundClosed(list, f, dates) {
+    const i = list.indexOf(f);
+    if (list.slice(i + 1).some(s => s.kind === f.kind && s.result === "合格")) return true;
+    dates = dates || {};
+    const after = d => valid(d) && (!valid(f.held) || d >= f.held);
+    return after(dates.accept) || (f.kind === "初驗" && after(dates.pre));
+  }
+  /** 目前的場次狀態：cur＝最後一場還沒有結果的；next＝要新增時的下一場；lastFail＝最近一場不合格 */
+  function sessState(chk, needPre) {
+    const list = sessList(chk),
+      dates = (chk || {}).dates || {};
+    const open = list.filter(s => !s.result),
+      cur = open[open.length - 1] || null,
+      fails = list.filter(s => s.result === "不合格"),
+      lastFail = fails[fails.length - 1] || null,
+      last = list[list.length - 1] || null;
+    const passed = k => list.some(s => s.kind === k && s.result === "合格");
+    let next = null;
+    if (last && last.result === "不合格") next = { kind: last.kind, re: last.id };
+    else if (!passed("驗收") && !valid(dates.accept))
+      next = needPre && !passed("初驗") && !valid(dates.pre) ? { kind: "初驗", re: "" } : { kind: "驗收", re: "" };
+    const openFail = fails.filter(f => !roundClosed(list, f, dates)).slice(-1)[0] || null;
+    return { list, cur, next, lastFail, openFail, passed };
+  }
   // 自動狀態：回傳 [狀態, 說明, 推定完成日期]
   function autoStatus(i, dates, ctx) {
     ctx = ctx || {};
@@ -292,9 +338,35 @@
         : skippedPre
           ? "已直接辦理驗收（未登錄初驗），視為免初驗"
           : `${m.by} ${fmt(m.base)} 元，未逾校內初驗建議門檻 ${fmt(m.preTh)} 元，建議免初驗`;
+    // 驗收場次與已登錄的發文：實際辦理過的事，用實際日期推定完成
+    const sess = ctx.sess || [],
+      iss = ctx.issued || {};
+    const firstHeld = f =>
+      sess
+        .filter(f)
+        .map(s => s.held)
+        .filter(valid)
+        .sort()[0] || "";
+    if (i === 0 && valid(dates.vrep)) return ["已完成", "依「廠商報竣日」推定", dates.vrep];
+    if (i === 11 && valid(iss.acceptReq)) return ["已完成", "已登錄陳核（公文簽稿）", iss.acceptReq];
+    if (i === 12 && valid(iss.acceptNotice)) return ["已完成", "已登錄發文（公文簽稿）", iss.acceptNotice];
+    if (i === 13 && firstHeld(() => true)) return ["已完成", "依驗收場次的實際辦理日推定", firstHeld(() => true)];
+    const fails = sess.filter(s => s.result === "不合格");
+    if ((i === 16 || i === 17) && fails.length) {
+      const open = fails.filter(f => !roundClosed(sess, f, dates)),
+        f = open[open.length - 1];
+      const lbl = x => `${roc(x.held) || "（實際辦理日待登錄）"} ${sessLabel(x, sess)}不合格`;
+      if (i === 16)
+        return f
+          ? ["辦理中", `依 ${lbl(f)} 的紀錄` + (valid(f.fixDue) ? `，改正期限 ${roc(f.fixDue)}` : "，改正期限待登錄"), ""]
+          : ["已完成", "改正後已複驗合格", valid(iss.fixNotice) ? iss.fixNotice : ""];
+      if (f) return [sess.some(s => s.re === f.id && !s.result) ? "辦理中" : "未辦", `${lbl(f)}，廠商改正後辦理複驗`, ""];
+      return ["已完成", "複驗合格", firstHeld(s => s.re && s.result === "合格")];
+    }
     if (kind === "x") return ["不適用", "未發生；若發生請改狀態", ""];
     if (kind === "pre" && !valid(dates.pre) && (m.pre === false || (skippedPre && m.pre !== true)))
       return ["不適用", preWhy(), ""];
+    if (i === 14 && firstHeld(s => s.kind === "驗收")) return ["已完成", "依驗收場次的實際辦理日推定", firstHeld(s => s.kind === "驗收")];
     if (kind === "audit" && m.audit === false) return ["不適用", `${m.by} ${fmt(m.base)} 元，未達查核金額`, ""];
     if (kind === "decide") {
       if (m.mode) return ["已完成", m.mode === "required" ? "個案選擇：須初驗" : "個案選擇：免初驗", ""];
@@ -328,14 +400,16 @@
       next = null,
       overdue = 0,
       stage = -1;
-    ctx = Object.assign({}, ctx || {}, { preMode: chk.preMode });
+    ctx = Object.assign({}, ctx || {}, { preMode: chk.preMode, sess: sessList(chk) });
     const m = money(ctx);
+    // 驗收不合格、尚未複驗合格：「通知廠商限期改正」的期限＝當次紀錄的改正期限
+    const fx = ctx.sess.filter(x => x.result === "不合格" && !roundClosed(ctx.sess, x, dates)).slice(-1)[0];
     const rows = ITEMS.map((it, i) => {
       const stored = (st[i] && st[i].s) || "",
         [aS, aNote, aD] = autoStatus(i, dates, ctx);
       const ov = (chk.rules || {})[i],
         s = stored || aS,
-        due = dueOf(it[3], dates, ctx, ov);
+        due = i === 16 && fx && valid(fx.fixDue) ? fx.fixDue : dueOf(it[3], dates, ctx, ov);
       if (s !== "不適用") total++;
       if (s === "已完成") done++;
       if (stored && stored !== "未辦") started = true;
@@ -362,6 +436,9 @@
           : it[2];
       if (trial) when += (when ? "；" : "") + trial;
       if (hold) when += (when ? "；" : "") + "停工中（原期限待核對）";
+      // 系統推算的日期標明依據：實際竣工日未填時，暫以會同查證日計算
+      if (rule && rule[0] === "actual" && due && !valid(dates.actual)) when += "；未填實際竣工日，暫以會同查證屬實日計算";
+      if (i === 16 && fx && valid(fx.fixDue)) when = `改正期限 ${roc(fx.fixDue)}（${sessLabel(fx, ctx.sess)}不合格紀錄）`;
       if (i === 31 && valid(dates.wplan))
         when += `；預計會勘 ${roc(dates.wplan)}` + (due && dates.wplan > due ? "（晚於保固期滿日，請核對）" : "");
       return {
@@ -388,7 +465,7 @@
         kind: AUTO[i][2],
       };
     });
-    if (ORDER.some(k => valid(dates[k]))) started = true;
+    if (ORDER.some(k => valid(dates[k])) || valid(dates.vrep) || ctx.sess.length) started = true;
     return {
       rows,
       done,
@@ -451,5 +528,9 @@
     today,
     daysBetween,
     money,
+    sessList,
+    sessLabel,
+    sessState,
+    roundClosed,
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

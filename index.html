@@ -261,6 +261,19 @@ details.calhelp summary{cursor:pointer;font-size:17px}
 .wtools{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin-top:4px}
 .wtools .link{padding:2px 0}
 .missing{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:6px 0 14px;background:var(--paper)}
+/* 20261129：驗收場次、待補資料、工期說明、登錄版本 */
+.sesshead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;border:1px solid var(--line);border-radius:8px;
+  padding:10px 14px;margin:10px 0 8px;background:var(--paper)}
+.gaps{margin:8px 0 4px;padding:8px 12px;border-radius:6px;background:var(--waitbg);color:var(--ink);font-size:17px}
+.gaps .link{font-size:17px}
+.durbox{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:10px 0 14px;background:var(--paper)}
+.durbox th{width:8em;padding-inline-end:14px}
+details.issued{margin-top:12px}
+.issuedtxt{white-space:pre-wrap;background:var(--field);padding:10px;border-radius:6px;font-size:15px}
+.fuform{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;margin-top:6px}
+.ctbox{grid-column:1/-1;border-bottom:1px dashed var(--line);padding-bottom:8px;margin-bottom:6px}
+.deplog{grid-column:1/-1;border-top:1px dashed var(--line);padding-top:8px;margin-top:6px}
+table.sess textarea{width:100%}
 .missing ol{margin:6px 0 10px 1.4em}
 .missing li{margin:3px 0}
 .dashtop{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:flex-start;justify-content:space-between}
@@ -603,7 +616,12 @@ dialog.dlg{border-radius:20px}
         <dt>文件送出去了，怕忘記追？</dt><dd>點開首頁最下面的「表件追蹤／LINE 催辦」，按表件名稱，選「目前等誰」和「下次追蹤日」，按「儲存」；到時候首頁會提醒你。</dd>
         <dt>要催廠商或監造？</dt><dd>點開首頁最下面的「表件追蹤／LINE 催辦」，按「LINE 傳送」或「複製訊息」。
           用電腦時，按「LINE 傳送」會先複製訊息，再貼到電腦版 LINE 的聊天室就好。</dd>
-        <dt>臨時聽到一件事？</dt><dd>首頁「先記下來」打一行，之後再處理。</dd>
+        <dt>臨時聽到一件事？</dt><dd>首頁「先記下來」打一行，之後再處理。要追的事（例如「廠商答應週三補施工計畫」），按「轉成追蹤」，<!--
+          -->確認輪到誰和追蹤日，按「確認轉成追蹤」；存好後，同仁的「等待他人」也看得到。</dd>
+        <dt>要排驗收、發驗收通知？</dt><dd>工程頁「公文簽稿」先做「簽請辦理驗收」，填日期、時間、地點；換到「驗收通知」會直接帶入同一場，<!--
+          -->不用再填。辦完後到「竣工驗收至保固」的「驗收場次」填實際辦理日和結果。</dd>
+        <dt>驗收不合格？</dt><dd>在「驗收場次」把結果選「不合格」，填缺失項目和改正期限；「驗收不合格限期改正」函會直接引用那一次。<!--
+          -->廠商改正後，按「＋ 新增」複驗場次，複驗合格再按「登錄為初驗合格日」或「登錄為驗收合格日」。</dd>
         <dt>出現「已被○○更新，你的版本還沒存入」？</dt><dd>選「改用同仁版本」或「以我的版本覆蓋儲存」；改用同仁版本時，你的修改會先備份並下載一份，不會不見。</dd>
         <dt>忘記暫存就關掉了？</dt><dd>重開網頁會問你要不要還原，按「還原草稿」，再按「暫存」。</dd>
         <dt>用的是共用電腦？</dt><dd>用完按左側「你的名字」下方的「安全登出並清除本機資料」。</dd>
@@ -637,6 +655,17 @@ dialog.dlg{border-radius:20px}
         <li>「學校設定 → 同仁共用與通知」：一份名單，每人可勾選「日曆」「資料夾」「週報」；網站網址也在這裡設定（週報與日曆連結用）。<!--
           -->日曆同步失敗時，頁首會出現「日曆未同步（點此重試）」。</li>
         <li>「工程 → 公文簽稿」：付款簽呈的金額只接受非負整數（可有千分位逗號）；空白、負數、小數、1e4、全形數字、超付或零尾款都會擋下 Word。</li>
+        <li>簽、函定稿後按「登錄為已陳核（保存這一版）」或「登錄為已發文（保存這一版）」：保存當時的全文，之後改期也能在「已登錄的版本」查閱、<!--
+          -->重新下載；改期時，已發文的版本和目前場次不同會提醒你另行通知。</li>
+        <li>保固保證金：在「驗收後付款」簽填實繳金額，「保固保證金發還」簽會直接帶入原繳金額；部分發還、扣抵或續留時填「扣抵或續留」。<!--
+          -->實際發還後按「登錄實際發還」，下次就會算進「先前已發還」，避免重複發還。</li>
+        <li>不同事件的日期分開記：預定驗收日、實際辦理日、合格日；廠商報竣日、學校收件日、會同查證日、實際竣工日。<!--
+          -->碰巧同一天時，按日期旁的「同…」或「依預定日辦理」一鍵登錄。服務實施計畫書、設計成果在表件追蹤選「已收件」時，<!--
+          -->會請你確認學校實際收件日（補登可選「昨天」），審查期限由這天起算。</li>
+        <li>首頁急件數旁會提示「另有 ○ 案待補資料」，點一下直接到那一格；暫存成功後才消失。驗收通知的聯絡人預設取「學校設定」的公務聯絡人，<!--
+          -->代理人可在該案「驗收通知」改「本案聯絡窗口」。</li>
+        <li>「施工」頁最上方的「工期說明」列出原訂竣工日、核定展延與文號、停工淨增天數和現行預定竣工日；同一核定文號重複登錄只計一次。<!--
+          -->沿用或複製舊案的工程，下載 Word 前會列出「本年度已改」「沿用」「仍待核對」的項目。</li>
         <li>共用電腦用完，按左側「你的名字」下方的「安全登出並清除本機資料」。</li>
       </ul>
       </details>
@@ -664,6 +693,11 @@ dialog.dlg{border-radius:20px}
     <div class="f"><label for="flowStatus">目前狀態</label><select id="flowStatus" class="inp"></select>
       <span class="hint">上傳附件不等於已收件；退回補正後再收到，改回「已收件」</span></div>
     <div class="f"><label for="flowOwner">目前等誰／誰經手</label><select id="flowOwner" class="inp"></select></div>
+    <div class="f recvbox" id="flowRecvBox" hidden><label for="flowRecv">學校實際收件日（審查期限由這天起算）</label>
+      <input id="flowRecv" type="date"><div class="seg" style="margin-top:6px"><button type="button" data-rq="today">今天</button>
+        <button type="button" data-rq="yday">昨天</button><button type="button" data-rq="sub">同廠商提出日</button></div>
+      <label for="flowSub" style="margin-top:8px">廠商提出日（選填，另外保留）</label><input id="flowSub" type="date">
+      <span class="hint">補登時請填實際收到的那一天；技術服務履約頁的「學校收件日」會是同一筆。</span></div>
     <div class="f"><label for="flowFollow">下次追蹤日（校內催辦，選填）</label><input id="flowFollow" type="date">
       <div class="seg" style="margin-top:6px"><button type="button" data-fq="tomorrow">明天</button>
         <button type="button" data-fq="d3">3 天後</button><button type="button" data-fq="week">1 週後</button>
@@ -685,15 +719,15 @@ dialog.dlg{border-radius:20px}
   <div class="dlgh"><h2 id="histH">修改紀錄</h2><button type="button" class="ghost" data-close="1">關閉</button></div>
   <div id="histBody"></div>
 </dialog>
-<script src="config.js?v=20261128f-lts"></script>
-<script src="engine.js?v=20261128f-lts"></script>
-<script src="checklist.js?v=20261128f-lts"></script>
-<script src="lifecycle.js?v=20261128f-lts"></script>
-<script src="govdocs.js?v=20261128f-lts"></script>
+<script src="config.js?v=20261129a-lts"></script>
+<script src="engine.js?v=20261129a-lts"></script>
+<script src="checklist.js?v=20261129a-lts"></script>
+<script src="lifecycle.js?v=20261129a-lts"></script>
+<script src="govdocs.js?v=20261129a-lts"></script>
 <script>
 {
   /* 版本號：與 sw.js 的 VERSION、上方各個 script 標籤的 ?v= 參數保持一致 */
-  const VER = "20261128f-lts";
+  const VER = "20261129a-lts";
   const E = window.ContractEngine,
     CFG = window.TSC_CONFIG || {};
   /* 用到才載入：Word 壓縮（JSZip，放在本站，離線也能用）、範本比對、匯入去年契約、Excel 報表 */
@@ -984,7 +1018,7 @@ dialog.dlg{border-radius:20px}
     const out = new Set();
     otherTabs.forEach(o => {
       o.ids.forEach(id => {
-        if (st.dirty.has(id) && st.projects[id]) out.add("「" + (st.projects[id].name || st.projects[id].title || "未命名工程") + "」");
+        if (st.dirty.has(id) && st.projects[id]) out.add("「" + (LC.displayName(st.projects[id])) + "」");
       });
       if (o.school && st.schoolDirty) out.add("學校設定");
     });
@@ -1365,7 +1399,7 @@ dialog.dlg{border-radius:20px}
           const p = st.projects[id];
           return (
             `<li><button type="button" data-id="${esc(id)}" aria-current="${id === st.cur}">` +
-            `<span class="n">${esc(p.name || p.title || "未命名工程")}${
+            `<span class="n">${esc(LC.displayName(p))}${
               st.dirty.has(id) ? " <span " + 'class="d" title="未暫存">●</span>' : ""
             }</span><span ` +
             `class="m">${p.updatedAt ? "更新 " + esc(tm(p.updatedAt)) : "尚未暫存"}</span><span class="m">${(() => {
@@ -1490,8 +1524,15 @@ dialog.dlg{border-radius:20px}
       ? `<p class="note">由去年契約「${esc(p.importedFrom.file)}」匯入（${esc(tm(p.importedFrom.at))}` +
         `${p.importedFrom.by ? "・" + esc(p.importedFrom.by) : ""}）。去年的廠商、金額與履約紀錄沒有帶入。</p>`
       : p.fromProject
-        ? `<p class="note">沿用「${esc(p.fromProject.name)}」建立（${esc(tm(p.fromProject.at))}` +
-          `${p.fromProject.by ? "・" + esc(p.fromProject.by) : ""}）。去年的廠商、金額、費率與履約紀錄沒有帶入。</p>`
+        ? `<p class="note">${p.fromProject.copy ? "由" : "沿用"}「${esc(p.fromProject.name)}」${p.fromProject.copy ? "複製" : "建立"}` +
+          `（${esc(tm(p.fromProject.at))}${p.fromProject.by ? "・" + esc(p.fromProject.by) : ""}）。` +
+          (p.fromProject.copy
+            ? "廠商與履約紀錄沒有帶入；金額與其他設定沿用原案。"
+            : "去年的廠商、金額、費率與履約紀錄沒有帶入。") +
+          (c => (c ? ` <b>本年度已改 ${c.mine.length} 項、沿用 ${c.kept.length} 項、仍待核對 ${c.check.length} 項</b>，下載 Word 前會列出明細。` : ""))(
+            cmpFrom(p)
+          ) +
+          "</p>"
         : "";
     const scopeNote =
       p.techScope === "self" || p.techScope === "none"
@@ -1577,7 +1618,7 @@ dialog.dlg{border-radius:20px}
         { 總包價法: "議定服務費（元）", 建造費用百分比法: "服務費小計（元，空白則用上面試算）", 服務成本加公費法: "服務費用上限（元）" }[
           p.method
         ] || "服務費用上限（元）";
-    $("#sealTitle").textContent = (p.name || p.title || "未命名工程") + (st.stage === "tender" ? "・招標版" : "・簽約版");
+    $("#sealTitle").textContent = LC.displayName(p) + (st.stage === "tender" ? "・招標版" : "・簽約版");
     $("#stageHint").textContent = st.stage === "tender" ? "不填乙方與決標後才確定的金額" : "填入全部資料";
     const est = E.feeEstimate(p),
       eo = $("#estOut");
@@ -1725,6 +1766,10 @@ dialog.dlg{border-radius:20px}
       cp.vendorLine = "";
       cp.name = (p.name || p.title || "工程") + "（複製）";
       cp.vendor = "";
+      delete cp.importedFrom;
+      cp.fromProject = { id: st.cur, name: p.name || p.title || "原工程", at: new Date().toISOString(), by: ls.get("who", ""), copy: true };
+      cp.fromProject.src = cmpPick(p);
+      cp.fromProject.auto = cmpPick(cp);
       st.projects[id] = cp;
       st.cur = id;
       ls.set("cur", id);
@@ -1847,6 +1892,76 @@ dialog.dlg{border-radius:20px}
       btn.disabled = false;
     }
   }
+  /* ---------- 沿用舊案：匯出 Word 前分清楚「沿用」「本年度已改」「仍待核對的舊值」 ---------- */
+  const CMP = [
+    ["name", "工程簡稱", 1],
+    ["title", "契約案名", 1],
+    ["vendor", "乙方（得標廠商）", 1],
+    ["fee", "服務費", 1],
+    ["cost", "預估建造費用", 1],
+    ["rate", "費率", 1],
+    ["range", "適用建造費用範圍", 1],
+    ["tenderCap", "招標前核定服務費用上限", 1],
+    ["days", "規劃設計交付期限（日）", 1],
+    ["type", "工程類型"],
+    ["plan", "委託規劃"],
+    ["design", "委託設計"],
+    ["super", "委託監造"],
+    ["permit", "代辦建照／圖說送審"],
+    ["tender", "協辦招標及決標"],
+    ["method", "計價方式"],
+    ["shape", "契約型態"],
+    ["bclass", "建築物類別"],
+    ["feeFixed", "招標時公告固定服務費"],
+  ];
+  const cmpPick = p => {
+    const o = { adv: Object.assign({}, p.adv || {}) };
+    CMP.forEach(([k]) => (o[k] = String(p[k] ?? "")));
+    return o;
+  };
+  function cmpFrom(p) {
+    const fp = p.fromProject;
+    if (!fp) return null;
+    const src = fp.src || (st.projects[fp.id] ? cmpPick(st.projects[fp.id]) : null);
+    if (!src) return null;
+    const auto = fp.auto || {},
+      cur = cmpPick(p),
+      to = +(yearIn(p.title) || yearIn(p.name) || rocYear());
+    const out = { from: fp.name, copy: !!fp.copy, mine: [], sys: [], kept: [], check: [] };
+    const oldYear = v => {
+      const ys = (String(v || "").match(/\d{3}(?=年)/g) || []).filter(y => +y < to);
+      return ys.length ? ys[0] : "";
+    };
+    CMP.forEach(([k, label, sens]) => {
+      const a = src[k] || "",
+        b = cur[k] || "";
+      if (oldYear(b)) out.check.push(`${label}仍有「${oldYear(b)}年」`);
+      if (a !== b) (auto[k] !== undefined && auto[k] === b ? out.sys : out.mine).push(label + (b ? "" : "（已清空）"));
+      else if (sens && b) out.check.push(`${label}和來源相同（${cutTxt(b, 18)}）`);
+      else out.kept.push(label);
+      if (sens && !b && a && auto[k] === b) out.check.push(`${label}已清空，待填今年的`);
+    });
+    const keys = new Set(Object.keys(src.adv || {}).concat(Object.keys(cur.adv || {})));
+    keys.forEach(id => {
+      const a = (src.adv || {})[id] || "",
+        b = (cur.adv || {})[id] || "";
+      if (a !== b) out.mine.push("進階欄位 " + id);
+      else if (b && !/^[VvXx]$/.test(b)) out.check.push(`進階欄位 ${id} 和來源相同（${cutTxt(b, 18)}）`);
+    });
+    return out;
+  }
+  const cutTxt = (v, n) => (String(v).length > n ? String(v).slice(0, n - 1) + "…" : String(v));
+  function cmpHtml(c) {
+    if (!c) return "";
+    const li = xs => (xs.length ? esc(xs.join("、")) : "（無）");
+    return (
+      `<tr><th>沿用「${esc(c.from)}」</th><td>` +
+      `<b>本年度已改：</b>${li(c.mine)}${c.sys.length ? `<br><b>系統已改年度或清空：</b>${li(c.sys)}` : ""}` +
+      `<br><b>沿用：</b>${li(c.kept)}` +
+      `<br><b class="${c.check.length ? "danger" : ""}">仍待核對：</b>${li(c.check)}` +
+      `<br><span class="hint">年度、工程範圍（棟別）、廠商、金額與日期請再看一次；和來源相同不代表今年也一樣。</span></td></tr>`
+    );
+  }
   function dlSummary(s) {
     const p = s.project,
       v = E.computeValues(p, s.school, s.stage).values,
@@ -1893,6 +2008,7 @@ dialog.dlg{border-radius:20px}
     ${row("保險", ins)}
     ${row("範本預先勾選", pre.length ? esc(pre.join("、")) + hintBr("沿用範本原檔的勾選；不適用請到「契約進階欄位」改") : "已逐項指定")}
     ${row("尚未填寫", miss.length ? esc(miss.join("、")) + hintBr("補齊前只能下載草稿版") : "✓ 必要欄位都填好了", miss.length)}
+    ${cmpHtml(cmpFrom(p))}
     ${bad.length ? row("互斥勾選", bad.map(b => esc(b.msg)).join("<br>") + hintBr("請到「學校設定」或「契約進階欄位」修正，修正前不能下載"), true) : ""}
   </table>`;
   }
@@ -2273,6 +2389,19 @@ dialog.dlg{border-radius:20px}
     push(dd.sign, "下載簽約版契約");
     return out.sort((x, y) => y.d.localeCompare(x.d) || y.at.localeCompare(x.at))[0] || null;
   }
+  /** 代理人接電話：最近一次有紀錄的談話（表件流向或追蹤事項）、現在等誰、哪天再追 */
+  function talkHtml(es, where) {
+    const lastAt = x => (x.log.length ? x.log[x.log.length - 1].at || "" : x.follow ? x.item.at || "" : "");
+    const x = es
+      .filter(e => (e.tracked || e.log.length) && lastAt(e))
+      .sort((a, b) => lastAt(b).localeCompare(lastAt(a)))[0];
+    if (!x) return "";
+    return (
+      `<span class="talk" style="display:block">上次談到（${esc(x.name)}）：${esc(lastDone(x))}` +
+      (x.tracked ? `；${esc(where(x))}${x.flow.follow ? `，${esc(C.roc(x.flow.follow))} 再追` : "，追蹤日未設"}` : "") +
+      "</span>"
+    );
+  }
   function projSummary(id, ev) {
     const p = st.projects[id];
     if (!p) return "";
@@ -2316,7 +2445,7 @@ dialog.dlg{border-radius:20px}
     <div><span class="q">上次做到哪裡？</span>${last ? `${esc(C.roc(last.d))} ${esc(last.t)}` : "還沒有辦理紀錄"}</div>
     <div><span class="q">現在卡在哪裡？</span>${late.length ? `<b class="danger">${esc(stuck)}</b>` : esc(stuck)}${
       more > 0 ? `<span class="hint">　另有 ${more} 份在流程中</span>` : ""
-    }</div>
+    }${talkHtml(es, where)}</div>
     ${nextCard(ev.step).replace('class="nlabel">下一步</span>', 'class="nlabel q">接下來要做什麼？</span>')}
   </div>
   <div class="chips">${chips.map(c => `<span>${c}</span>`).join("")}</div>`;
@@ -2332,7 +2461,7 @@ dialog.dlg{border-radius:20px}
     const ev = evalP(st.cur),
       go = { tech: "tech", build: "build", accept: "chk" };
     host.innerHTML =
-      `<div class="whead"><h2>${esc(p.name || p.title || "未命名工程")}</h2><span ` +
+      `<div class="whead"><h2>${esc(LC.displayName(p))}</h2><span ` +
       `class="note">${esc(p.title && p.name ? p.title : "")}</span><span ` +
       `class="phase">${esc(ev.label)}</span>${ev.overdue ? `<b class="danger">逾期 ${ev.overdue} 項</b>` : ""}</div>
   <div class="wtools">${
@@ -2604,8 +2733,35 @@ dialog.dlg{border-radius:20px}
         })
         .join("") || `<tr><td colspan="6" class="note">尚無停工紀錄（空白列會自動忽略）</td></tr>`;
     const planHow = ev.plan.how || "填入開工日與工期後自動計算";
+    // 工期說明：原訂竣工日、核定展延（文號）、停工淨增、現行預定竣工日一次看到（同一核定文號只計一次）
+    const pl = ev.plan,
+      unitTx = b.unit === "工作天" ? "工作天" : "日曆天";
+    const extTx = pl.exts.length
+      ? pl.exts
+          .map(
+            x =>
+              `${esc(x.doc || "（文號待填）")} ${x.days} 天${x.d ? `（${esc(C.roc(x.d))} 核定）` : ""}` +
+              (x.dup >= 0 ? `<b class="danger">　與第 ${x.dup + 1} 筆同文號，只計一次</b>` : "")
+          )
+          .join("<br>")
+      : "無";
+    const stopTx = (b.stops || [])
+      .filter(x => x && C.valid(x.e) && x.mode === "淨增")
+      .map(x => `${esc(x.doc || "（文號待填）")} 淨增 ${esc(x.days || "0")} 天（${esc(C.roc(x.s))}～${esc(C.roc(x.e))}）`)
+      .join("<br>");
+    const durBox =
+      b.start || b.due
+        ? `<div class="durbox"><h3 class="stg" style="margin-top:0">工期說明<small>向主任說明時看這裡</small></h3><table class="sum">
+    <tr><th>原訂竣工日</th><td>${
+      pl.orig ? `${esc(C.roc(pl.orig))}（開工 ${esc(C.roc(b.start))} 起 ${esc(b.days)} ${unitTx}）` : "—（填開工日與工期）"
+    }</td></tr>
+    <tr><th>核定展延${pl.extDays ? `<br><small>合計 ${pl.extDays} 天</small>` : ""}</th><td>${extTx}</td></tr>
+    <tr><th>停工核定淨增${pl.stopDays ? `<br><small>合計 ${pl.stopDays} 天</small>` : ""}</th><td>${stopTx || "無"}</td></tr>
+    <tr><th>現行預定竣工日</th><td><b>${pl.date ? esc(C.roc(pl.date)) : "—"}</b>${pl.manual ? `<span class="tagc warn">手動覆寫</span>` : ""}` +
+          `<div class="hint">${esc(planHow)}</div></td></tr></table></div>`
+        : "";
     host.innerHTML = `<p class="note">施工是另一份工程採購契約（營造廠）。這裡記錄施工廠商與工期，自動算出預定竣工日，<!--
-  -->並帶入「竣工驗收至保固」的第 1 項。</p>
+  -->並帶入「竣工驗收至保固」的第 1 項。</p>${durBox}
   <h3 class="stg">施工廠商與契約</h3>
   <div class="kd">
     ${inp("title", "工程名稱（施工契約）", "text", `placeholder="${esc(GovDocs.projName(Object.assign({}, p, { build: {} })))}"`, "公文簽稿使用；留空＝由案名推得")}
@@ -2691,6 +2847,94 @@ dialog.dlg{border-radius:20px}
     ["required", "須初驗"],
     ["exempt", "免初驗"],
   ];
+  /* 驗收場次：初驗、驗收、複驗分場記錄（公文簽稿的簽請驗收、驗收通知、限期改正函都引用這裡） */
+  const SESS_RES = [
+    ["", "（尚未辦理／待登錄）"],
+    ["合格", "合格"],
+    ["不合格", "不合格"],
+  ];
+  function sessHtml(p) {
+    const chk = p.chk || {},
+      d = chk.dates || {},
+      ss = C.sessState(chk, GovDocs.needPre(p, st.school)),
+      list = ss.list,
+      iss = (p.gov || {}).issued || [];
+    const row = s => {
+      const lb = C.sessLabel(s, list),
+        id = esc(s.id);
+      const inp = (f, type, label, extra) =>
+        `<input type="${type}" id="ss-${f}-${id}" data-ss="${id}" data-sf="${f}" value="${esc(s[f] || "")}" ` +
+        `aria-label="${esc(lb)} ${label}" ${extra || ""}>`;
+      const res =
+        `<select data-ss="${id}" data-sf="result" aria-label="${esc(lb)} 結果">` +
+        SESS_RES.map(([v, t]) => `<option value="${v}" ${v === (s.result || "") ? "selected" : ""}>${t}</option>`).join("") +
+        "</select>";
+      const sameHeld =
+        C.valid(s.date) && !s.held
+          ? `<button type="button" class="link" data-ssame="${id}">依預定日辦理（${esc(C.roc(s.date))}）</button>`
+          : "";
+      const pk = s.kind === "初驗" ? "pre" : "accept",
+        pl = s.kind === "初驗" ? "初驗合格日" : "驗收合格日";
+      const pass =
+        s.result === "合格" && C.valid(s.held)
+          ? d[pk] === s.held
+            ? `<div class="hint">✓ 已登錄為${pl}</div>`
+            : `<button type="button" class="link" data-spass="${id}">登錄為${pl}（同 ${esc(C.roc(s.held))}）</button>`
+          : "";
+      const fail =
+        s.result === "不合格"
+          ? `<label class="hint" for="ss-defects-${id}" style="display:block;margin-top:6px">缺失項目（一行一項）</label>` +
+            `<textarea id="ss-defects-${id}" data-ss="${id}" data-sf="defects" rows="3" class="ta">${esc(s.defects || "")}</textarea>` +
+            `<label class="hint" for="ss-fixDue-${id}" style="display:block;margin-top:6px">改正期限</label>${inp("fixDue", "date", "改正期限")}`
+          : "";
+      const del =
+        !s.held && !s.result && !iss.some(x => x.sid === s.id)
+          ? `<button type="button" class="link danger" data-ssdel="${id}">刪除</button>`
+          : "";
+      return (
+        `<tr class="${s.result === "合格" ? "s-done" : s.result === "不合格" ? "s-late" : ""}"><td data-l="場次"><b>${esc(lb)}</b></td>` +
+        `<td data-l="預定日期">${inp("date", "date", "預定日期")}</td><td data-l="時間">${inp("time", "text", "時間")}</td>` +
+        `<td data-l="地點">${inp("place", "text", "地點")}</td><td data-l="實際辦理日">${inp("held", "date", "實際辦理日")}${sameHeld}</td>` +
+        `<td data-l="結果">${res}${pass}${fail}</td><td>${del}</td></tr>`
+      );
+    };
+    const nx = ss.next;
+    const add = nx
+      ? `<button type="button" class="ghost" data-ssadd="1">＋ 新增「${esc(C.sessLabel(Object.assign({ id: "" }, nx), list))}」場次</button>` +
+        (!list.length ? `<span class="hint">依本案初驗選擇，第一場是「${esc(nx.kind)}」</span>` : "")
+      : `<span class="hint">本案已驗收合格，不需要再新增場次。</span>`;
+    return `<h3 class="stg" id="sessH">驗收場次<small>初驗、驗收、複驗分場記錄；預定日期、實際辦理日、合格日分開</small></h3>
+  <p class="note">在「公文簽稿」的簽請辦理驗收填日期、時間、地點，這裡就會有一場，驗收通知直接引用。辦完後填「實際辦理日」與結果：<!--
+  -->不合格時填缺失項目與改正期限，限期改正函和複驗追蹤都會引用；合格時按「登錄為合格日」。</p>
+  ${
+    list.length
+      ? `<table class="stack sess"><thead><tr><th style="width:8em">場次</th><th style="width:9.5em">預定日期</th>` +
+        `<th style="width:8em">時間</th><th>地點</th><th style="width:10.5em">實際辦理日</th><th style="width:14em">結果</th>` +
+        `<th style="width:4em"></th></tr></thead><tbody>${list.map(row).join("")}</tbody></table>`
+      : `<p class="note">還沒有驗收場次。</p>`
+  }
+  <div class="tools" style="margin:8px 0 0">${add}</div>`;
+  }
+  /** 新增下一場；force：已驗收合格的舊案補登不合格紀錄時也可以新增（預設為驗收） */
+  function sessAdd(p, force) {
+    p.chk = p.chk || {};
+    const ss = C.sessState(p.chk, GovDocs.needPre(p, st.school));
+    if (!ss.next && force) ss.next = { kind: "驗收", re: "" };
+    if (!ss.next) return null;
+    const last = ss.list[ss.list.length - 1] || {};
+    const s = {
+      id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      kind: ss.next.kind,
+      re: ss.next.re,
+      date: "",
+      time: last.time || "上午9時30分",
+      place: last.place || "本校工程現場",
+      held: "",
+      result: "",
+    };
+    p.chk.sess = ss.list.concat([s]);
+    return s;
+  }
   function renderChk() {
     const host = $("#chkBody"),
       p = st.projects[st.cur];
@@ -2709,13 +2953,28 @@ dialog.dlg{border-radius:20px}
         return '<span class="hint danger">保固年數無法換算為整月（例如 0.3 年），未計算期滿日，請核對契約（可填 1、2、0.5 年）</span>';
       return "";
     };
+    // 「同日」：不同事件的日期分開記，碰巧同一天時一鍵登錄（系統不自動假設）
+    const sl = C.sessList(chk);
+    const passOf = kind => sl.filter(x => x.kind === kind && x.result === "合格" && C.valid(x.held)).map(x => x.held).sort()[0] || "";
+    const SAME = {
+      report: [dates.vrep, "同廠商報竣日"],
+      actual: [dates.verify, "同會同查證屬實日"],
+      pre: [passOf("初驗"), "同初驗場次合格那天"],
+      accept: [passOf("驗收"), "同驗收場次合格那天"],
+    };
+    const sameBtn = k => {
+      const [d, t] = SAME[k] || [];
+      return C.valid(d) && dates[k] !== d
+        ? `<button type="button" class="link" data-same="${k}" data-sd="${esc(d)}">${esc(t)}（${esc(C.roc(d))}）</button>`
+        : "";
+    };
     const dateBox = ([k, label, hint], di) => {
       const type = k === "years" ? 'type="number" min="0" step="any" inputmode="decimal"' : 'type="date"';
       const bad = k !== "years" && dates[k] && !C.valid(dates[k]) ? '<span class="hint danger">日期無效，未計算</span>' : "";
       return (
         `<div class="f"><label for="cd-${k}"><span class="kn">${di + 1}</span>${esc(label)}</label>` +
         `<input id="cd-${k}" data-cd="${k}" ${type} value="${esc(dates[k] || "")}">` +
-        `${hint ? `<span class="hint">${esc(hint)}</span>` : ""}${bad}${k === "years" ? yearsNote() : ""}</div>`
+        `${hint ? `<span class="hint">${esc(hint)}</span>` : ""}${sameBtn(k)}${bad}${k === "years" ? yearsNote() : ""}</div>`
       );
     };
     const m = C.money({
@@ -2785,6 +3044,7 @@ dialog.dlg{border-radius:20px}
   <p class="note">每填一個日期，它之前的例行項目會自動標為完成（狀態顯示「自動」）；依初驗選擇與預算金額，免初驗、未達查核金額的項目自動排除。<!--
   -->只有例外狀況（驗收不合格、保固瑕疵）需要在下方清單手動改狀態；任何一項都可以手動改，改回「自動」即恢復判斷。</p>
   <div class="kd">${preSel}${C.DATES.map(dateBox).join("")}</div>
+  ${sessHtml(p)}
   ${rulesHtml}
   <div class="exc"><span class="lb">發生例外時：</span>
     <button type="button" class="ghost" data-exc="16,17">驗收不合格，需改正複驗</button>
@@ -2828,6 +3088,25 @@ dialog.dlg{border-radius:20px}
       refreshWork();
       return;
     }
+    if (t.dataset.ss) {
+      const s = C.sessList(p.chk).find(x => x.id === t.dataset.ss);
+      if (!s) return;
+      s[t.dataset.sf] = t.dataset.sf === "defects" ? t.value : t.value.trim();
+      if (t.dataset.sf === "result" && t.value !== "不合格") {
+        if (!s.defects) delete s.defects;
+        if (!s.fixDue) delete s.fixDue;
+      }
+      markDirty(st.cur);
+      // 文字欄位離開時不重畫（避免吃掉下一個點擊）；日期與結果會影響清單狀態與期限
+      if (["date", "held", "result", "fixDue"].includes(t.dataset.sf)) {
+        refreshWork();
+        if (t.dataset.sf === "result" && t.value === "不合格") {
+          const el = document.getElementById("ss-defects-" + s.id);
+          if (el) el.focus();
+        }
+      }
+      return;
+    }
     rowChange(t);
   });
   $("#chkBody").addEventListener("click", async e => {
@@ -2857,11 +3136,45 @@ dialog.dlg{border-radius:20px}
       }
       return;
     }
+    const sb = e.target.closest("button[data-same],button[data-ssadd],button[data-ssame],button[data-spass],button[data-ssdel]");
+    if (sb) {
+      const p = st.projects[st.cur];
+      if (!p) return;
+      p.chk = p.chk || {};
+      p.chk.dates = p.chk.dates || {};
+      const list = C.sessList(p.chk),
+        s = list.find(y => y.id === (sb.dataset.ssame || sb.dataset.spass || sb.dataset.ssdel));
+      let focus = "";
+      if (sb.dataset.same) p.chk.dates[sb.dataset.same] = sb.dataset.sd;
+      else if (sb.dataset.ssadd) {
+        const n = sessAdd(p);
+        if (n) focus = "#ss-date-" + n.id;
+      } else if (s && sb.dataset.ssame) s.held = s.date;
+      else if (s && sb.dataset.spass) p.chk.dates[s.kind === "初驗" ? "pre" : "accept"] = s.held;
+      else if (s && sb.dataset.ssdel) p.chk.sess = list.filter(y => y !== s);
+      markDirty(st.cur);
+      refreshWork();
+      if (focus) goTo({ sub: "chk", sel: focus });
+      return;
+    }
     const x = e.target.closest("button[data-exc]");
     if (!x) return;
     const p = st.projects[st.cur];
     if (!p) return;
     const keys = x.dataset.exc.split(",").map(Number);
+    // 驗收不合格：改在「驗收場次」登錄結果（改正函、複驗追蹤都引用那一筆），不再把清單手動卡在「辦理中」
+    if (keys[0] === 16) {
+      p.chk = p.chk || {};
+      const list = C.sessList(p.chk);
+      let s = list.filter(y => !y.result).slice(-1)[0] || list[list.length - 1];
+      if (!s) {
+        s = sessAdd(p, true);
+        markDirty(st.cur);
+      }
+      refreshWork();
+      if (s) goTo({ sub: "chk", sel: `select[data-ss="${s.id}"][data-sf=result]` });
+      return;
+    }
     keys.forEach(k => {
       const it = LC.store(p, { phase: "accept", key: k });
       if (!it.s || it.s === "不適用" || it.s === "未辦") it.s = "辦理中";
@@ -2927,7 +3240,19 @@ dialog.dlg{border-radius:20px}
   function homeItems(list, today) {
     const out = [];
     list.forEach(({ id, p, ev }) => {
-      const name = p.name || p.title || "未命名工程";
+      const name = LC.displayName(p);
+      (Array.isArray(p.follows) ? p.follows : [])
+        .filter(f => f && f.id && !f.done && C.valid(f.follow))
+        .forEach(f =>
+          out.push({
+            id,
+            name,
+            r: { phase: "follow", key: f.id, item: f.text },
+            date: f.follow,
+            left: C.daysBetween(today, f.follow),
+            kind: "fu",
+          })
+        );
       ev.tech.concat(ev.accept.rows).forEach(r => {
         if (!r.open) return;
         if (r.due) out.push({ id, name, r, date: r.due, left: r.left, kind: "due", go: rowSel(r) });
@@ -2940,6 +3265,15 @@ dialog.dlg{border-radius:20px}
   }
   const flowOf2 = (p, r) => (((r.phase === "tech" ? (p.tech || {}).ms : (p.chk || {}).items) || {})[r.key] || {}).flow || {};
   function homeRow(x) {
+    if (x.kind === "fu") {
+      const tg = `<span class="badge b-soon">追蹤 ${x.left < 0 ? "已過 " + -x.left + " 天" : x.left === 0 ? "今天" : "剩 " + x.left + " 天"}</span>`;
+      return (
+        `<li><button type="button" class="hitem" data-todo-id="${esc(x.id)}" data-todo-key="fu-${esc(x.r.key)}">` +
+        `<span class="hdate">${esc(rocW(x.date))}</span>` +
+        `<span class="hwhat"><b>${esc(x.name)}</b>｜追蹤：${esc(cut(x.r.item, 40))}</span>${tg}` +
+        "</button></li>"
+      );
+    }
     const what = x.kind === "follow" ? "表件追蹤：" + docName(x.r.phase, x.r) : x.r.item;
     const tag =
       x.kind === "follow"
@@ -2966,17 +3300,19 @@ dialog.dlg{border-radius:20px}
     return Array.isArray(v) ? v : [];
   };
   const qnSet = v => ls.set("uiQuickNotes", v);
+  let qnMsg = "";
   function quickHtml(list) {
     const notes = qnGet().filter(n => !n.done);
-    const opts = list.map(x => `<option value="${esc(x.id)}">${esc(x.p.name || x.p.title || "未命名工程")}</option>`).join("");
+    const opts = list.map(x => `<option value="${esc(x.id)}">${esc(LC.displayName(x.p))}</option>`).join("");
     const item = n => {
       const p = st.projects[n.pid];
       const used = (n.used || []).slice(-1)[0];
       return (
         `<li data-qn="${esc(n.id)}"><div class="qtext">${esc(n.text)}</div>` +
-        `<div class="hint">${esc(tm(n.at))}${p ? "・" + esc(p.name || p.title || "") : ""}` +
+        `<div class="hint">${esc(tm(n.at))}${p ? "・" + esc(LC.displayName(p, "")) : ""}` +
         `${used ? `・已帶入「${esc(used.to)}」` : ""}</div>` +
-        `<div class="wtools"><button type="button" class="link" data-qnuse="${esc(n.id)}">帶入表件備註</button>` +
+        `<div class="wtools"><button type="button" class="link" data-qnfu="${esc(n.id)}">轉成追蹤</button>` +
+        `<button type="button" class="link" data-qnuse="${esc(n.id)}">帶入表件備註</button>` +
         `<button type="button" class="link" data-qndone="${esc(n.id)}">完成</button></div>` +
         `<div class="qnpick" id="qnpick-${esc(n.id)}"></div></li>`
       );
@@ -2988,7 +3324,89 @@ dialog.dlg{border-radius:20px}
         <option value="">（不指定工程）</option>${opts}</select>
         <button type="button" class="primary" data-qnadd="1">記下來</button>
         <button type="button" class="ghost" data-qnexp="1">匯出 JSON</button></div>
+      ${qnMsg ? `<p class="msg" role="status">${esc(qnMsg)}</p>` : ""}
       <ul class="qlist">${notes.map(item).join("") || '<li class="hint">目前沒有記事。</li>'}</ul></section>`;
+  }
+  /** 轉成追蹤：沿用記事原文與工程，確認輪到誰、追蹤日；存到共用試算表後，其他裝置的「等待他人」也看得到 */
+  function fuGuess(text) {
+    const t = String(text || ""),
+      today = C.today();
+    const owner = /監造/.test(t)
+      ? "監造"
+      : /建築師|技服|技術服務|設計單位|顧問/.test(t)
+        ? "技服廠商"
+        : /校長|主任|會計|核章|用印/.test(t)
+          ? "校內核章"
+          : "施工廠商";
+    const m = /(?:週|星期|禮拜)([一二三四五六日天])/.exec(t);
+    if (m) {
+      const w = "日一二三四五六".indexOf(m[1] === "天" ? "日" : m[1]);
+      let d = C.addDays(today, 1);
+      for (let i = 0; i < 7 && C.pd(d).getDay() !== w; i++) d = C.addDays(d, 1);
+      return { owner, follow: d, why: `依記事中的「${m[0]}」帶入，可改` };
+    }
+    if (/後天/.test(t)) return { owner, follow: C.addDays(today, 2), why: "依記事中的「後天」帶入，可改" };
+    if (/明天/.test(t)) return { owner, follow: C.addDays(today, 1), why: "依記事中的「明天」帶入，可改" };
+    return { owner, follow: C.addDays(today, 3), why: "預設 3 天後，可改" };
+  }
+  function qnFuForm(nid) {
+    const n = qnGet().find(x => x.id === nid),
+      box = document.getElementById("qnpick-" + nid);
+    if (!n || !box) return;
+    const pid = n.pid && st.projects[n.pid] ? n.pid : "",
+      g = fuGuess(n.text),
+      k = esc(nid);
+    const opts = sortedIds()
+      .map(id => `<option value="${esc(id)}" ${id === pid ? "selected" : ""}>${esc(LC.displayName(st.projects[id]))}</option>`)
+      .join("");
+    box.innerHTML =
+      `<div class="fuform"><div class="f"><label for="fuP-${k}">哪一件工程</label><select id="fuP-${k}" class="inp">` +
+      `<option value="">（請選擇）</option>${opts}</select></div>` +
+      `<div class="f"><label for="fuO-${k}">現在輪到誰</label><select id="fuO-${k}" class="inp">${FLOW_OWNERS.map(
+        o => `<option ${o === g.owner ? "selected" : ""}>${o}</option>`
+      ).join("")}</select></div>` +
+      `<div class="f"><label for="fuF-${k}">下次追蹤日</label><input id="fuF-${k}" type="date" value="${esc(g.follow)}">` +
+      `<span class="hint">${esc(g.why)}</span></div>` +
+      `<button type="button" class="primary" data-qnfugo="${k}">確認轉成追蹤</button>` +
+      `<p class="msg" id="fuM-${k}" role="status"></p></div>`;
+  }
+  async function qnFuGo(nid, btn) {
+    const n = qnGet().find(x => x.id === nid),
+      msg = document.getElementById("fuM-" + nid);
+    if (!n || !msg) return;
+    const pid = $("#fuP-" + nid).value,
+      owner = $("#fuO-" + nid).value,
+      follow = $("#fuF-" + nid).value;
+    if (!pid || !st.projects[pid]) {
+      msg.textContent = "請選擇工程。";
+      return;
+    }
+    if (follow && !C.valid(follow)) {
+      msg.textContent = "追蹤日無效，請重新選擇。";
+      return;
+    }
+    const p = st.projects[pid],
+      fid = "q" + n.id; // 同一則記事只會建立一筆追蹤（連點、重試都不重複）
+    p.follows = Array.isArray(p.follows) ? p.follows : [];
+    const fu = p.follows.find(x => x.id === fid);
+    if (fu) Object.assign(fu, { owner, follow });
+    else p.follows.push({ id: fid, src: n.id, text: n.text, status: "待送件", owner, follow, at: n.at, by: ls.get("who", "") });
+    markDirty(pid);
+    btn.disabled = true;
+    msg.textContent = "儲存中…";
+    await saveAll([pid]);
+    const ok = !API || (st.lastSavedIds && st.lastSavedIds.has(pid) && !st.dirty.has(pid));
+    if (!ok) {
+      btn.disabled = false;
+      msg.textContent =
+        "沒有存到共用試算表：記事保留在這裡，追蹤事項先存在這台裝置的草稿。可再按一次「確認轉成追蹤」（不會重複建立）。";
+      return;
+    }
+    qnSet(qnGet().map(x => (x.id === nid ? Object.assign(x, { done: new Date().toISOString(), conv: { pid, fid } }) : x)));
+    qnMsg =
+      `已轉成追蹤：${LC.displayName(p)}，等${owner}${follow ? "，" + C.roc(follow) + " 追蹤" : ""}` +
+      (API ? "（已存到共用試算表，同仁的「等待他人」也看得到）" : "（資料只存在這台電腦）");
+    renderDash();
   }
   function eodHtml(items, today) {
     const tmr = C.addDays(today, 1),
@@ -3022,7 +3440,7 @@ dialog.dlg{border-radius:20px}
         ? esc(C.roc(nx.due)) + "<br>" + badge(nx) + `<div class="hint">${esc(nx.item.slice(0, 18))}${nx.item.length > 18 ? "…" : ""}</div>`
         : "";
       return `<tr data-open="${esc(id)}">
-    <td data-l="工程"><b>${esc(p.name || p.title || "未命名工程")}</b></td>
+    <td data-l="工程"><b>${esc(LC.displayName(p))}</b></td>
     <td data-l="階段">${esc(ev.label)}<div class="ministeps">${mini}</div></td>
     <td data-l="下一步"><b>${esc(ev.step.title)}</b>${ev.step.detail ? `<div class="hint">${esc(ev.step.detail)}</div>` : ""}</td>
     <td data-l="最近期限">${near}</td>
@@ -3039,7 +3457,7 @@ dialog.dlg{border-radius:20px}
   function deskInner(list) {
     const up = LC.upcoming(st.projects, st.school, null, Object.fromEntries(list.map(x => [x.id, x.ev])));
     const upRow = u =>
-      `<tr><td data-l="工程"><b>${esc(u.p.name || u.p.title || "未命名")}</b>` +
+      `<tr><td data-l="工程"><b>${esc(LC.displayName(u.p))}</b>` +
       `<div class="hint">${u.r.phase === "tech" ? "技術服務" : "竣工驗收"}</div></td>` +
       `<td data-l="事項">${esc(u.r.item)}</td><td data-l="應完成日">${esc(C.roc(u.r.due))}<br>${badge(u.r)}</td>` +
       `<td data-l="對象">${esc(u.r.who.replace("技服廠商", "技術服務廠商"))}</td><td data-l="通知">${lineBtns(u.id, u.r)}</td></tr>`;
@@ -3058,7 +3476,7 @@ dialog.dlg{border-radius:20px}
     const mon = addDays(today, -((new Date(today + "T00:00:00").getDay() + 6) % 7)),
       seen = new Map();
     Object.entries(st.projects).forEach(([id, p]) => {
-      const pn = p.name || p.title || "未命名工程";
+      const pn = LC.displayName(p);
       const add = (key, name, d) => {
         if (d && d >= mon && d <= today && !seen.has(id + key)) seen.set(id + key, { id, pn, name, d });
       };
@@ -3074,6 +3492,32 @@ dialog.dlg{border-radius:20px}
       });
     });
     return [...seen.values()].sort((a, b) => b.d.localeCompare(a.d));
+  }
+  /** 待補資料：急件數旁邊提示「另有 N 案待補資料｜○○工程：工程契約金額」；點一下直接到那一格，暫存成功後才消失 */
+  function gapsHtml(list, nPri) {
+    const rows = [];
+    list.forEach(({ id, p, ev }) => {
+      const gs = LC.gaps(p, st.school, ev);
+      let fixed = [];
+      if (st.dirty.has(id) && st.snap[id]) {
+        try {
+          const old = LC.normalize(Object.assign(NEWP(), JSON.parse(st.snap[id])));
+          fixed = LC.gaps(old, st.school, LC.evaluate(old, st.school)).filter(g => !gs.some(x => x.label === g.label));
+        } catch (e) {}
+      }
+      if (gs.length || fixed.length) rows.push({ id, p, gs, fixed });
+    });
+    if (!rows.length) return "";
+    const one = r =>
+      r.gs.length
+        ? `<button type="button" class="link" data-gapid="${esc(r.id)}" data-gapsub="${esc(r.gs[0].sub)}" ` +
+          `data-gapsel="${esc(r.gs[0].sel)}">` +
+          `${esc(LC.displayName(r.p))}：${esc(r.gs[0].label)}${r.gs.length > 1 ? `（另 ${r.gs.length - 1} 項）` : ""}</button>`
+        : `<span>${esc(LC.displayName(r.p))}：${esc(r.fixed[0].label)}<span class="hint">（已填，暫存後解除）</span></span>`;
+    return (
+      `<p class="gaps"><b>${nPri ? "" : "今天無急件，"}另有 ${rows.length} 案待補資料</b>｜${rows.slice(0, 5).map(one).join("、")}` +
+      `${rows.length > 5 ? `<span class="hint">　等 ${rows.length} 案</span>` : ""}</p>`
+    );
   }
   function cardsHtml(list, items, today) {
     const es = list.flatMap(({ id, p, ev }) => formEntries(id, p, ev, today));
@@ -3118,11 +3562,11 @@ dialog.dlg{border-radius:20px}
       card("in", "c-in", "輪到校內", ins.length, "可以安排辦理") +
       card("wait", "c-wait", "等待他人", wait.length, nofollow ? `${nofollow} 件未設追蹤日` : "已安排追蹤") +
       card("done", "c-done", "本週已完成", done.length, "依完成日期") +
-      `</div><details class="def"><summary>這些數字怎麼算？</summary>優先處理：契約期限已過或 3 日內到期的事項，加上追蹤日到了的表件` +
+      `</div>${gapsHtml(list, nPri)}<details class="def"><summary>這些數字怎麼算？</summary>優先處理：契約期限已過或 3 日內到期的事項，加上追蹤日到了的表件` +
       `（和下方「優先處理」清單相同）。輪到校內：表件流向登錄在學校承辦或校內核章。等待他人：流向登錄在廠商、監造等單位，` +
       `還沒到追蹤日、契約期限也還沒過。本週已完成：星期一起在清單填了完成日期，或流向標為已辦結的表件。${stale}</details>` +
       (lp
-        ? `<div class="cont"><span>▶ 繼續上次辦理：<b>${esc(lp.name || lp.title || "未命名工程")}</b>・${esc(SUBNAME[last.sub] || "工程")}` +
+        ? `<div class="cont"><span>▶ 繼續上次辦理：<b>${esc(LC.displayName(lp))}</b>・${esc(SUBNAME[last.sub] || "工程")}` +
           `<span class="hint">（${esc(tm(last.at))}）</span></span><button type="button" class="ghost" id="contBtn">開啟</button></div>`
         : "") +
       (homeCat === "in"
@@ -3276,6 +3720,14 @@ dialog.dlg{border-radius:20px}
       saveBlob(new Blob([JSON.stringify(qnGet(), null, 1)], { type: "application/json" }), `先記下來_${stamp}.json`);
     } else if (b.dataset.qnuse) qnPick(b.dataset.qnuse);
     else if (b.dataset.qngo) qnUse(b.dataset.qngo);
+    else if (b.dataset.qnfu) qnFuForm(b.dataset.qnfu);
+    else if (b.dataset.qnfugo) qnFuGo(b.dataset.qnfugo, b);
+    else if (b.dataset.gapid && st.projects[b.dataset.gapid]) {
+      st.cur = b.dataset.gapid;
+      ls.set("cur", st.cur);
+      renderList();
+      goTo({ sub: b.dataset.gapsub, sel: b.dataset.gapsel });
+    }
   });
   /** 帶入表件備註：選一份表件 → 開啟表件視窗，把記事附加到備註（記事原文保留） */
   function qnPick(nid) {
@@ -3284,7 +3736,11 @@ dialog.dlg{border-radius:20px}
     if (!n || !box) return;
     const ids = n.pid && st.projects[n.pid] ? [n.pid] : Object.keys(st.projects);
     const opts = ids
-      .flatMap(id => formEntries(id, st.projects[id], evalP(id), C.today()).map(x => [id + "|" + x.key, x.project + "・" + x.name]))
+      .flatMap(id =>
+        formEntries(id, st.projects[id], evalP(id), C.today())
+          .filter(x => !x.follow)
+          .map(x => [id + "|" + x.key, x.project + "・" + x.name])
+      )
       .map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`)
       .join("");
     box.innerHTML = opts
@@ -3383,14 +3839,47 @@ dialog.dlg{border-radius:20px}
           tracked,
           autoDone,
           name: docName(r.phase, r),
-          project: p.name || p.title || "未命名工程",
+          project: LC.displayName(p),
           note: item.n || "",
+        };
+      })
+      .concat(followEntries(id, p, today));
+  }
+  /** 追蹤事項（由「先記下來」轉成）：和表件流向一樣算在輪到校內／等待他人，追蹤日到了列入優先處理 */
+  const cut = (s, n) => (String(s || "").length > n ? String(s).slice(0, n - 1) + "…" : String(s || ""));
+  function followEntries(id, p, today) {
+    return (Array.isArray(p.follows) ? p.follows : [])
+      .filter(f => f && f.id && !f.done)
+      .map(f => {
+        const flow = { status: f.status || "待送件", owner: f.owner || "", follow: f.follow || "", at: f.at, by: f.by },
+          inside = INSIDE.has(flow.owner),
+          followDue = !!flow.follow && flow.follow <= today;
+        return {
+          id,
+          key: "fu-" + f.id,
+          r: { phase: "follow", key: f.id, item: f.text, who: flow.owner, due: "", open: true, s: "", stage: -1, when: "", basis: "" },
+          flow,
+          files: [],
+          log: f.flowLog || [],
+          item: f,
+          active: true,
+          inside,
+          chase: !inside && followDue,
+          followDue,
+          late: false,
+          tracked: true,
+          autoDone: false,
+          follow: true,
+          name: "追蹤：" + cut(String(f.text || "").replace(/\s+/g, " "), 24),
+          project: LC.displayName(p),
+          note: f.n || "",
         };
       });
   }
   function lastDone(x) {
     const l = x.log[x.log.length - 1];
     if (l) return `${C.roc(twDate(l.at))} ${l.by || ""}：${l.status}${l.note ? "，" + l.note : ""}`;
+    if (x.follow) return `${C.roc(twDate(x.item.at))} ${x.item.by || ""}：${x.item.text || ""}`;
     return x.note ? x.note : "待確認";
   }
   function renderDesk(list) {
@@ -3449,7 +3938,7 @@ dialog.dlg{border-radius:20px}
     } else body = tbl(rows) || `<p class="note">沒有符合的表件。</p>`;
     const opts = list
       .map(
-        x => `<option value="${esc(x.id)}" ${x.id === deskProject ? "selected" : ""}>${esc(x.p.name || x.p.title || "未命名工程")}</option>`
+        x => `<option value="${esc(x.id)}" ${x.id === deskProject ? "selected" : ""}>${esc(LC.displayName(x.p))}</option>`
       )
       .join("");
     return (
@@ -3467,13 +3956,14 @@ dialog.dlg{border-radius:20px}
     if (!p) return;
     const x = formEntries(id, p, evalP(id), todayTW()).find(e => e.key === key);
     if (!x) return;
-    flowCtx = { id, key, phase: x.r.phase, rkey: x.r.key };
+    const recv = x.r.phase === "tech" && (x.r.key === "T1" || x.r.key === "T5");
+    flowCtx = { id, key, phase: x.r.phase, rkey: x.r.key, recv };
     $("#flowTitle").textContent = x.project + "・" + x.name;
     const files = x.files.length
       ? x.files.map(f => `<a class="chip" href="${esc(safeUrl(f.url))}" target="_blank" rel="noopener">📎 ${esc(f.name)}</a>`).join("")
       : `<span class="hint">尚無附件</span>`;
     $("#flowInfo").innerHTML =
-      `<table class="sum">
+      `<table class="sum">${x.follow ? `<tr><th>記事原文</th><td style="white-space:pre-wrap">${esc(x.item.text || "")}</td></tr>` : ""}
     <tr><th>目前狀態</th><td>${esc(x.flow.status || "待確認")}</td></tr>
     <tr><th>目前等誰</th><td>${esc(x.flow.owner || "待確認")}</td></tr>
     <tr><th>上次辦理</th><td>${esc(lastDone(x))}</td></tr>
@@ -3482,7 +3972,7 @@ dialog.dlg{border-radius:20px}
       `class="hint">${esc([x.r.when, x.r.basis].filter(Boolean).join("｜") || "")}</div></td></tr>
     <tr><th>流程主辦</th><td>${esc(x.r.who || "")}</td></tr>
     <tr><th>附件</th><td>${files}${
-      API
+      API && !x.follow
         ? ` <button type="button" class="link" data-up="${esc(key)}" ` +
           `data-upid="${esc(id)}" data-dir="${x.r.phase === "tech" ? 0 : 2 + x.r.stage}" ` +
           `data-pre="${esc(x.name)}">＋上傳附件</button>`
@@ -3514,8 +4004,18 @@ dialog.dlg{border-radius:20px}
       $("#flowFollow").value = x.flow.follow || "";
       $("#flowNote").value = x.note;
       $("#flowMsg").textContent = "";
+      $("#flowRecv").value = recv ? x.item.r || "" : "";
+      $("#flowSub").value = recv ? x.item.d || "" : "";
+      recvShow();
     }
+    $("#flowSource").textContent = x.follow ? "前往這件工程" : "前往原清單";
     if (!$("#flowDlg").open) $("#flowDlg").showModal();
+  }
+  /** 服務實施計畫書、設計成果：選「已收件」時確認學校實際收件日（預設今天，補登可選昨天） */
+  function recvShow() {
+    const on = !!(flowCtx && flowCtx.recv && $("#flowStatus").value === "已收件");
+    $("#flowRecvBox").hidden = !on;
+    if (on && !$("#flowRecv").value) $("#flowRecv").value = todayTW();
   }
   $("#flowStatus").innerHTML = `<option value="">待確認</option>` + FLOW_STATES.map(s => `<option>${s}</option>`).join("");
   $("#flowOwner").innerHTML = `<option value="">待確認</option>` + FLOW_OWNERS.map(s => `<option>${s}</option>`).join("");
@@ -3529,6 +4029,7 @@ dialog.dlg{border-radius:20px}
     else if (s === "退回補正" || s === "待送件") {
       if (!$("#flowOwner").value || INSIDE.has($("#flowOwner").value)) $("#flowOwner").value = ownerGuess(r);
     } else if (s === "已收件" && !INSIDE.has($("#flowOwner").value)) $("#flowOwner").value = "學校承辦"; // 收件後輪到學校處理（轉送審查或自行審查）
+    recvShow();
   });
   /* 完整流向紀錄：工程裡只留最近 20 筆，每一筆也寫進試算表的「修改紀錄」 */
   async function flowAll(btn) {
@@ -3564,6 +4065,11 @@ dialog.dlg{border-radius:20px}
       $("#flowFollow").value = b.dataset.fq === "clear" ? "" : addDays(t, add);
       return;
     }
+    if (b.dataset.rq) {
+      const v = { today: todayTW(), yday: addDays(todayTW(), -1), sub: $("#flowSub").value }[b.dataset.rq];
+      if (v) $("#flowRecv").value = v;
+      return;
+    }
     if (b.id === "flowCancel") {
       $("#flowDlg").close();
       return;
@@ -3575,6 +4081,10 @@ dialog.dlg{border-radius:20px}
       st.cur = c.id;
       ls.set("cur", c.id);
       renderList();
+      if (c.phase === "follow") {
+        showTab(st.sub || "proj");
+        return;
+      }
       showTab(c.phase === "tech" ? "tech" : "chk");
       const f = document.querySelector(`select[data-ph="${c.phase}"][data-key="${c.rkey}"]`);
       if (f) {
@@ -3597,27 +4107,72 @@ dialog.dlg{border-radius:20px}
         $("#flowMsg").textContent = "請先選擇目前狀態。";
         return;
       }
-      const it = LC.store(p, { phase: c.phase, key: c.rkey });
-      const sig = () =>
-        JSON.stringify([(it.flow || {}).status || "", (it.flow || {}).owner || "", (it.flow || {}).follow || "", it.n || ""]);
-      const before = sig();
-      if (status) it.flow = Object.assign({}, it.flow, { status, owner, follow });
-      else delete it.flow;
-      if (note) it.n = note;
-      else delete it.n;
-      const changed = before !== sig(); // 只比內容（狀態、經手人、追蹤日、備註），重按儲存不會多一筆紀錄
-      if (changed && status) {
-        it.flow.at = new Date().toISOString();
-        it.flow.by = ls.get("who", "");
-        it.flowLog = (it.flowLog || []).concat([{ at: it.flow.at, by: it.flow.by, status, owner, follow, note }]).slice(-20);
+      const recvOn = c.recv && status === "已收件",
+        recv = $("#flowRecv").value,
+        sub = $("#flowSub").value;
+      if (recvOn && !C.valid(recv)) {
+        $("#flowMsg").textContent = "請確認學校實際收件日（審查期限由這天起算）。";
+        return;
       }
-      // 已辦結：原清單的這一項一併標為已完成（沒填完成日就記今天）
-      if (status === "已辦結" && it.s !== "已完成") {
-        it.s = "已完成";
-        if (!it.d) it.d = todayTW();
-      } else if (status && status !== "已辦結" && it.s === "已完成") {
-        delete it.s;
-      } // 已完成的表件重新打開
+      if (recvOn && C.valid(sub) && sub > recv) {
+        $("#flowMsg").textContent = "廠商提出日晚於學校收件日，請核對。";
+        return;
+      }
+      let changed;
+      if (c.phase === "follow") {
+        // 追蹤事項：原文不動，狀態、等誰、追蹤日、辦理情形另外記
+        const fu = (p.follows || []).find(x => x.id === c.rkey);
+        if (!fu) return;
+        const sig = () => JSON.stringify([fu.status || "", fu.owner || "", fu.follow || "", fu.n || ""]);
+        const before = sig();
+        fu.status = status || "待送件";
+        fu.owner = owner;
+        fu.follow = follow;
+        if (note) fu.n = note;
+        else delete fu.n;
+        changed = before !== sig() || status === "已辦結";
+        if (changed) {
+          const at = new Date().toISOString(),
+            by = ls.get("who", "");
+          fu.flowLog = (fu.flowLog || []).concat([{ at, by, status: fu.status, owner, follow, note }]).slice(-20);
+        }
+        if (status === "已辦結") fu.done = todayTW();
+      } else {
+        const it = LC.store(p, { phase: c.phase, key: c.rkey });
+        const sig = () =>
+          JSON.stringify([
+            (it.flow || {}).status || "",
+            (it.flow || {}).owner || "",
+            (it.flow || {}).follow || "",
+            it.n || "",
+            it.r || "",
+            it.d || "",
+          ]);
+        const before = sig();
+        if (status) it.flow = Object.assign({}, it.flow, { status, owner, follow });
+        else delete it.flow;
+        if (note) it.n = note;
+        else delete it.n;
+        // 學校實際收件日：和技術服務履約頁的「學校收件日」同一筆；廠商提出日另外保留
+        if (recvOn) {
+          it.r = recv;
+          if (C.valid(sub)) it.d = sub;
+        }
+        changed = before !== sig(); // 只比內容（狀態、經手人、追蹤日、備註、收件日），重按儲存不會多一筆紀錄
+        if (changed && status) {
+          it.flow.at = new Date().toISOString();
+          it.flow.by = ls.get("who", "");
+          const nt = recvOn ? [note, "學校收件 " + C.roc(recv)].filter(Boolean).join("；") : note;
+          it.flowLog = (it.flowLog || []).concat([{ at: it.flow.at, by: it.flow.by, status, owner, follow, note: nt }]).slice(-20);
+        }
+        // 已辦結：原清單的這一項一併標為已完成（沒填完成日就記今天）
+        if (status === "已辦結" && it.s !== "已完成") {
+          it.s = "已完成";
+          if (!it.d) it.d = todayTW();
+        } else if (status && status !== "已辦結" && it.s === "已完成") {
+          delete it.s;
+        } // 已完成的表件重新打開
+      }
       if (changed || st.dirty.has(c.id)) markDirty(c.id);
       b.disabled = true;
       $("#flowMsg").textContent = "儲存中…";
@@ -3710,7 +4265,7 @@ dialog.dlg{border-radius:20px}
     IMP.res = null;
     IMP.file = "";
     IMP.id = null;
-    const nm = id => String(st.projects[id].name || st.projects[id].title || "");
+    const nm = id => LC.displayName(st.projects[id], "");
     const ids = Object.keys(st.projects).sort((a, b) => nm(b).localeCompare(nm(a), "zh-Hant"));
     // 預設選年度比今年早、最近的一件（通常就是去年的工程）
     const yOf = id => +(yearIn(nm(id)) || yearIn(st.projects[id].title) || 0);
@@ -4306,7 +4861,7 @@ dialog.dlg{border-radius:20px}
     }
     if (!yearIn(cp.name)) cp.name = `${cp.name || cp.title || "工程"}（${to}年度）`;
     const from = p.name || p.title || "去年的工程";
-    cp.fromProject = { id: srcId, name: from, at: new Date().toISOString(), by: ls.get("who", "") };
+    cp.fromProject = { id: srcId, name: from, at: new Date().toISOString(), by: ls.get("who", ""), src: cmpPick(p), auto: cmpPick(cp) };
     const id = newId();
     st.projects[id] = cp;
     st.cur = id;
@@ -5334,7 +5889,7 @@ dialog.dlg{border-radius:20px}
   function missingText(p) {
     const list = missingList(p);
     return (
-      `〔${st.school.party || "學校"}〕${p.name || p.title || ""} 待補文件：\n` +
+      `〔${st.school.party || "學校"}〕${LC.displayName(p)} 待補文件：\n` +
       list.map((r, i) => `${i + 1}. ${C.DOCS[r.key]}（竣工驗收項目 ${r.key + 1}，${r.who}）`).join("\n")
     );
   }
@@ -5364,7 +5919,7 @@ dialog.dlg{border-radius:20px}
       body = $("#histBody"),
       p = st.projects[st.cur];
     if (!p) return;
-    $("#histH").textContent = "修改紀錄：" + (p.name || p.title || "");
+    $("#histH").textContent = "修改紀錄：" + LC.displayName(p);
     body.innerHTML = `<p class="note">讀取中…</p>`;
     if (!dlg.open) dlg.showModal();
     try {
@@ -5392,6 +5947,91 @@ dialog.dlg{border-radius:20px}
   /* ---------- 公文簽稿 ---------- */
   st.govDoc = ls.get("govDoc", "acceptReq");
   const govNow = () => GovDocs.make(st.govDoc, st.projects[st.cur], st.school, evalP(st.cur));
+  const GOV_ACT = { sync: "這一份改回場次的值", syncOther: "那一份也改成這一場的值" };
+  function govNotes(g) {
+    const btn = (n, a) => {
+      const label = GOV_ACT[a] || `兩份都用「${(n.vals || {})[a] || "（空白）"}」`;
+      return `<button type="button" class="link" data-gres="${esc(a)}" data-gk="${esc(n.k || "")}">${esc(label)}</button>`;
+    };
+    return g.notes
+      .map(
+        n =>
+          `<div class="banner${n.kind === "info" ? " ok" : ""}" style="margin:0 0 8px">${esc(n.t)}` +
+          `${(n.acts || []).map(a => " " + btn(n, a)).join("")}` +
+          `${n.issued ? ` <button type="button" class="link" data-gview="${esc(n.issued)}">查看原版本</button>` : ""}</div>`
+      )
+      .join("");
+  }
+  /** 這一份對應的場次（簽請驗收、驗收通知）或不合格紀錄（限期改正） */
+  function govSessHtml(g, p) {
+    const list = C.sessList(p.chk || {});
+    if (g.sess) {
+      const open = g.sess.open || [];
+      const pick =
+        open.length > 1
+          ? `<label class="entrysel">場次<select id="govSess" class="inp">${open
+              .map(s => `<option value="${esc(s.id)}" ${s.id === g.sess.id ? "selected" : ""}>${esc(C.sessLabel(s, list))}` +
+                `${s.date ? "・" + esc(C.roc(s.date)) : ""}</option>`)
+              .join("")}</select></label>`
+          : "";
+      return (
+        `<div class="sesshead"><b>這一場：${esc(g.sess.label)}</b><span class="hint">${
+          g.sess.real ? "簽請辦理驗收與驗收通知共用這一場的日期、時間、地點" : "尚未建立，填了就會建立"
+        }</span>${pick}<button type="button" class="link" data-goto2="chk">看所有驗收場次</button></div>`
+      );
+    }
+    if (g.fail) {
+      const fails = g.fail.fails || [];
+      const pick =
+        fails.length > 1
+          ? `<label class="entrysel">不合格紀錄<select id="govFail" class="inp">${fails
+              .map(s => `<option value="${esc(s.id)}" ${s.id === g.fail.id ? "selected" : ""}>${esc(C.roc(s.held) || "日期待登錄")} ` +
+                `${esc(C.sessLabel(s, list))}不合格</option>`)
+              .join("")}</select></label>`
+          : "";
+      return (
+        `<div class="sesshead"><b>引用：${g.fail.real ? esc((C.roc(g.fail.s.held) || "日期待登錄") + " " + g.fail.label + "不合格") : "尚無不合格紀錄"}</b>` +
+        `<span class="hint">改正函只引用這一次的紀錄；複驗追蹤在竣工驗收頁</span>${pick}` +
+        `<button type="button" class="link" data-goto2="chk">看所有驗收場次</button></div>`
+      );
+    }
+    return "";
+  }
+  function govIssuedHtml(g) {
+    if (!g.issued.length) return "";
+    return (
+      `<details class="issued"><summary>已登錄的版本（${g.issued.length}）</summary><ol class="flog">${g.issued
+        .slice()
+        .reverse()
+        .map(
+          x =>
+            `<li>${esc(C.roc(twDate(x.at)))} ${esc(x.by || "")}：${esc(x.subject || "")}<br>` +
+            `<button type="button" class="link" data-gview="${esc(x.id)}">檢視全文</button>` +
+            `<button type="button" class="link" data-gsword="${esc(x.id)}">下載這一版 Word</button>` +
+            `<pre class="issuedtxt" id="iss-${esc(x.id)}" hidden>${esc(GovDocs.snapText(x))}</pre></li>`
+        )
+        .join("")}</ol></details>`
+    );
+  }
+  function depHtml(p) {
+    const log = (p.chk || {}).depLog || [];
+    const rows = log.length
+      ? `<ul class="hlist">${log
+          .map(
+            x =>
+              `<li>${esc(C.roc(x.d))} 發還 ${esc(nf(x.amt) || x.amt)} 元` +
+              `${x.by ? `<span class="hint">（${esc(x.by)} 登錄）</span>` : ""}</li>`
+          )
+          .join("")}</ul>`
+      : `<p class="hint">還沒有實際發還紀錄。</p>`;
+    return (
+      `<div class="kd deplog"><h3 class="stg" style="margin:4px 0 0">實際發還紀錄</h3>${rows}` +
+      `<div class="f"><label for="depD">實際發還日</label><input id="depD" type="date" value="${esc(C.today())}"></div>` +
+      `<div class="f"><label for="depA">實際發還金額（元）</label><input id="depA" type="text" inputmode="numeric"></div>` +
+      `<button type="button" class="ghost" data-deplog="1">登錄實際發還</button>` +
+      `<span class="hint">登錄後會算進「先前已發還」，避免重複發還；全數發還時自動填竣工驗收頁的「保固保證金發還日」。</span></div>`
+    );
+  }
   function renderGov() {
     const host = $("#govBody"),
       p = st.projects[st.cur];
@@ -5404,44 +6044,102 @@ dialog.dlg{border-radius:20px}
     const kinds = GovDocs.DOCS.map(
       d => `<button type="button" data-gd="${d.id}" aria-pressed="${d.id === st.govDoc}">${esc(d.label)}（${d.kind}）</button>`
     ).join("");
-    const field = ([k, label, type, , hint]) => {
+    const field = ([k, label, type, , hint, opts]) => {
       const ctl =
         type === "textarea"
           ? `<textarea id="gv-${k}" data-gv="${k}" rows="4">${esc(g.values[k])}</textarea>`
-          : `<input id="gv-${k}" data-gv="${k}" type="${type}" ` +
-            `value="${esc(g.values[k])}"${/元/.test(label) ? ' inputmode="numeric"' : ""}>`;
+          : type === "select"
+            ? `<select id="gv-${k}" data-gv="${k}" class="inp">${(opts || [])
+                .map(o => `<option ${o === g.values[k] ? "selected" : ""}>${esc(o)}</option>`)
+                .join("")}</select>`
+            : `<input id="gv-${k}" data-gv="${k}" type="${type}" ` +
+              `value="${esc(g.values[k])}"${/元/.test(label) ? ' inputmode="numeric"' : ""}>`;
       return `<div class="f"><label for="gv-${k}">${esc(label)}</label>${ctl}${hint ? `<span class="hint">${esc(hint)}</span>` : ""}</div>`;
     };
+    const ct = p.contact || {};
+    const contactBox =
+      st.govDoc === "acceptNotice"
+        ? `<div class="kd ctbox"><div class="f"><label for="ct-name">本案聯絡窗口</label><input id="ct-name" data-ct="name" type="text" ` +
+          `value="${esc(ct.name || "")}" placeholder="${esc(st.school.contactName || "（學校設定未填）")}"></div>` +
+          `<div class="f"><label for="ct-tel">本案聯絡電話</label><input id="ct-tel" data-ct="tel" type="text" ` +
+          `value="${esc(ct.tel || "")}" placeholder="${esc(
+            [st.school.contactTel, st.school.contactExt ? "分機" + st.school.contactExt : ""].filter(Boolean).join(" ") || "（學校設定未填）"
+          )}"></div><p class="hint">留空＝用「學校設定」的公務聯絡人；代理人或特定案件改這裡，只影響本案。` +
+          `左下「你的名字」是系統修改紀錄用的，和公文上的聯絡人分開。</p></div>`
+        : "";
+    const isLetter = g.doc.kind === "函";
     host.innerHTML = `<p class="note">依這個工程的資料自動帶入的草稿，可以複製到公文系統，或下載 Word。「○○」是還缺的資料，<!--
   -->可在左側補填（會存在這個工程，記得暫存）。內容請依學校公文規定修改後再陳核。</p>
   <div class="seg" role="group" aria-label="簽稿種類">${kinds}</div>
+  ${govSessHtml(g, p)}<div id="govNotes">${govNotes(g)}</div>
   <div class="govgrid">
-    <div class="kd govform">${g.fields.map(field).join("")}</div>
+    <div class="kd govform">${contactBox}${g.fields.map(field).join("")}${st.govDoc === "depositReturn" ? depHtml(p) : ""}</div>
     <div class="govprev"><div id="govBlock">${govBlock(g)}</div><pre id="govText">${esc(g.text)}</pre>
       <div class="tools"><button type="button" class="ghost" data-gcopy="subject">複製主旨</button>
         <button type="button" class="ghost" data-gcopy="explain">複製說明</button>
         <button type="button" class="ghost" data-gcopy="text">複製全文</button>
-        <button type="button" class="primary" data-gword="1" ${g.blocked ? "disabled" : ""}>下載 Word</button></div>
-      <div class="msg" id="govMsg" role="status"></div></div>
+        <button type="button" class="primary" data-gword="1" ${g.blocked ? "disabled" : ""}>下載 Word</button>
+        <button type="button" class="ghost" data-gissue="1" ${g.blocked ? "disabled" : ""}>${
+          isLetter ? "登錄為已發文（保存這一版）" : "登錄為已陳核（保存這一版）"
+        }</button></div>
+      <div class="msg" id="govMsg" role="status"></div>${govIssuedHtml(g)}</div>
   </div>`;
   }
-  // 付款簽呈金額不合理（空白、負數、小數、1e4、全形、超付、零尾款）時擋下 Word 並說明原因
+  // 付款簽呈、保固保證金發還金額不合理時擋下 Word 並說明原因
   const govBlock = g => (g.blocked ? `<div class="banner" style="margin:0 0 10px">${esc(g.blocked)}</div>` : "");
-  $("#govBody").addEventListener("input", e => {
-    const t = e.target,
-      p = st.projects[st.cur];
-    if (!t.dataset.gv || !p) return;
-    p.gov = p.gov || {};
-    p.gov[st.govDoc] = p.gov[st.govDoc] || {};
-    p.gov[st.govDoc][t.dataset.gv] = t.value;
-    markDirty(st.cur);
+  function govRefresh() {
     const g = govNow();
     $("#govText").textContent = g.text;
     $("#govBlock").innerHTML = govBlock(g);
-    const w = document.querySelector("#govBody button[data-gword]");
-    if (w) w.disabled = !!g.blocked;
+    $("#govNotes").innerHTML = govNotes(g);
+    document.querySelectorAll("#govBody button[data-gword],#govBody button[data-gissue]").forEach(w => (w.disabled = !!g.blocked));
+    // 由其他欄位計算的預設值（本次擬發還）跟著更新，承辦自己改過的不動
+    g.fields.forEach(([k, , , dft]) => {
+      const el = document.getElementById("gv-" + k);
+      if (typeof dft === "function" && el && el !== document.activeElement) el.value = g.values[k];
+    });
+  }
+  $("#govBody").addEventListener("input", e => {
+    const t = e.target,
+      p = st.projects[st.cur];
+    if (!p) return;
+    if (t.dataset.ct) {
+      p.contact = p.contact || {};
+      if (t.value.trim()) p.contact[t.dataset.ct] = t.value;
+      else delete p.contact[t.dataset.ct];
+      if (!Object.keys(p.contact).length) delete p.contact;
+      markDirty(st.cur);
+      const g = govNow();
+      ["contact", "phone"].forEach(k => {
+        const el = document.getElementById("gv-" + k);
+        if (el) el.value = g.values[k];
+      });
+      govRefresh();
+      return;
+    }
+    if (!t.dataset.gv) return;
+    GovDocs.setField(p, st.govDoc, t.dataset.gv, t.value, st.school);
+    markDirty(st.cur);
+    govRefresh();
+  });
+  $("#govBody").addEventListener("change", e => {
+    const p = st.projects[st.cur];
+    if (!p) return;
+    if (e.target.id === "govSess" || e.target.id === "govFail") {
+      p.gov = p.gov || {};
+      const id = e.target.id === "govSess" ? st.govDoc : "fixNotice";
+      p.gov[id] = p.gov[id] || {};
+      p.gov[id].sess = e.target.value;
+      markDirty(st.cur);
+      renderGov();
+      return;
+    }
+    if (e.target.dataset.gv && e.target.tagName === "SELECT") renderGov();
+    else if (e.target.dataset.gv && st.govDoc === "fixNotice") refreshWork();
   });
   $("#govBody").addEventListener("click", async e => {
+    const p = st.projects[st.cur],
+      m = $("#govMsg");
     const d = e.target.closest("button[data-gd]");
     if (d) {
       st.govDoc = d.dataset.gd;
@@ -5449,8 +6147,74 @@ dialog.dlg{border-radius:20px}
       renderGov();
       return;
     }
-    const c = e.target.closest("button[data-gcopy]"),
-      m = $("#govMsg");
+    const go = e.target.closest("button[data-goto2]");
+    if (go) {
+      showTab(go.dataset.goto2);
+      setTimeout(() => {
+        const el = $("#sessH");
+        if (el) el.scrollIntoView({ block: "start" });
+      }, 60);
+      return;
+    }
+    const rs = e.target.closest("button[data-gres]");
+    if (rs && p) {
+      GovDocs.resolve(p, st.govDoc, rs.dataset.gk, rs.dataset.gres, st.school);
+      markDirty(st.cur);
+      renderGov();
+      return;
+    }
+    const vw = e.target.closest("button[data-gview]");
+    if (vw) {
+      const det = document.querySelector("#govBody details.issued");
+      if (det) det.open = true;
+      const pre = document.getElementById("iss-" + vw.dataset.gview);
+      if (pre) {
+        pre.hidden = !pre.hidden;
+        if (!pre.hidden) pre.scrollIntoView({ block: "nearest" });
+      }
+      return;
+    }
+    const sw = e.target.closest("button[data-gsword]");
+    if (sw && p) {
+      const x = ((p.gov || {}).issued || []).find(y => y.id === sw.dataset.gsword);
+      if (!x) return;
+      try {
+        await saveBlob(await GovDocs.docx(await zip(), x), `${x.label}_${C.roc(twDate(x.at))}_${fileName(p)}.docx`);
+        m.textContent = "已下載登錄時的版本";
+      } catch (err) {
+        m.textContent = "產生失敗：" + (err.message || err);
+      }
+      return;
+    }
+    if (e.target.closest("button[data-deplog]") && p) {
+      const dd = $("#depD").value,
+        a = GovDocs.strictInt($("#depA").value);
+      if (!C.valid(dd) || !a) {
+        m.textContent = "請填實際發還日與發還金額（正整數，可含千分位逗號）。";
+        return;
+      }
+      const g0 = govNow(),
+        c = GovDocs.depCheck(Object.assign({}, g0.values, { amount: String(a) }));
+      if (c.dep !== null && c.back + a > c.dep) {
+        m.textContent = `發還金額超過尚可發還的 ${nf(c.dep - c.back) || 0} 元，請核對（避免重複發還）。`;
+        return;
+      }
+      p.chk = p.chk || {};
+      const rec = { id: "r" + Date.now().toString(36), d: dd, amt: String(a), at: new Date().toISOString(), by: ls.get("who", "") };
+      p.chk.depLog = (p.chk.depLog || []).concat([rec]);
+      if (p.gov && p.gov.depositReturn) ["back", "amount"].forEach(k => delete p.gov.depositReturn[k]);
+      const back = c.back + a;
+      p.chk.dates = p.chk.dates || {};
+      if (c.dep !== null && back >= c.dep && !p.chk.dates.refund) p.chk.dates.refund = dd;
+      markDirty(st.cur);
+      refreshWork();
+      $("#govMsg").textContent =
+        c.dep !== null && back >= c.dep
+          ? "已登錄，保固保證金已全數發還（已填竣工驗收頁的發還日），記得暫存。"
+          : `已登錄；尚有 ${nf((c.dep || 0) - back) || 0} 元未發還（扣抵或續留），全部處理完再填發還日。記得暫存。`;
+      return;
+    }
+    const c = e.target.closest("button[data-gcopy]");
     if (c) {
       try {
         await navigator.clipboard.writeText(govNow()[c.dataset.gcopy]);
@@ -5460,20 +6224,29 @@ dialog.dlg{border-radius:20px}
       }
       return;
     }
+    if (e.target.closest("button[data-gissue]") && p) {
+      const g = govNow();
+      if (g.blocked) return;
+      const snap = Object.assign(GovDocs.snapshot(g), { at: new Date().toISOString(), by: ls.get("who", "") });
+      p.gov = p.gov || {};
+      // 每案只保留最近 12 份登錄版本，避免單一工程資料過大
+      p.gov.issued = (p.gov.issued || []).concat([snap]).slice(-12);
+      markDirty(st.cur);
+      refreshWork();
+      $("#govMsg").textContent = `已登錄這一版（${g.doc.kind === "函" ? "已發文" : "已陳核"}），之後改期也能照原內容查閱；記得暫存。`;
+      return;
+    }
     if (e.target.closest("button[data-gword]")) {
-      const g = govNow(),
-        p = st.projects[st.cur];
+      const g = govNow();
       try {
-        await saveBlob(
-          await GovDocs.docx(await zip(), g),
-          `${g.doc.label}_${(p.name || p.title || "工程").replace(/[\\/:*?"<>|]/g, "_")}.docx`
-        );
+        await saveBlob(await GovDocs.docx(await zip(), g), `${g.doc.label}_${fileName(p)}.docx`);
         m.textContent = "已下載 Word";
       } catch (err) {
         m.textContent = "產生失敗：" + (err.message || err);
       }
     }
   });
+  const fileName = p => LC.displayName(p, "工程").replace(/[\\/:*?"<>|]/g, "_");
 
   /* ---------- 匯出 Excel ---------- */
   document.addEventListener("click", async e => {

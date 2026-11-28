@@ -100,6 +100,7 @@
       ms = (p.tech || {}).ms || {};
     if (b.award || b.start) return ["已完成", "工程已發包，設計階段推定完成"];
     if (["build", "chk", "warranty"].includes(p.entryStage)) return ["已完成", "中途建檔：設計階段推定已完成"];
+    if ((id === "T1" || id === "T5") && ms[id] && C.valid(ms[id].r)) return ["已完成", "學校已收件，推定已提出"];
     if (id === "T1" && ms.T2 && ms.T2.d) return ["已完成", "已審查，推定已提出"];
     if (id === "T5" && ms.T6 && ms.T6.d) return ["已完成", "已審查，推定已交付"];
     return ["未辦", ""];
@@ -180,8 +181,24 @@
   }
 
   // ---------- 二、施工 ----------
+  const docKey = s => String(s || "").replace(/[\s　]/g, "");
+  /** 展延：只留有填任何一欄的列；同一核定文號重複登錄只計一次（dup＝和第幾筆重複，-1＝不重複） */
+  function extList(b) {
+    const seen = new Map();
+    return (Array.isArray(b.ext) ? b.ext : [])
+      .map((e, i) => ({ e, i }))
+      .filter(({ e }) => e && ["d", "days", "doc"].some(k => String(e[k] ?? "").trim()))
+      .map(({ e, i }) => {
+        const k = docKey(e.doc),
+          dup = k && seen.has(k) ? seen.get(k) : -1;
+        if (k && !seen.has(k)) seen.set(k, i);
+        return { i, d: e.d || "", days: num(e.days), doc: e.doc || "", dup };
+      });
+  }
   function extTotal(b) {
-    return (b.ext || []).reduce((a, e) => a + num(e.days), 0);
+    return extList(b || {})
+      .filter(x => x.dup < 0)
+      .reduce((a, x) => a + x.days, 0);
   }
   /** 停復工：只保留有填任何一欄的列（空白列自動忽略） */
   function stopRows(b) {
@@ -189,28 +206,44 @@
   }
   const isInt = v => /^\d+$/.test(String(v ?? "").trim());
   /** 預定竣工日：開工日＋工期＋展延＋已復工且核定淨增的停工日數
-      停工日早於竣工期限、尚未復工：halted＝true（原期限待核對，不列入正式逾期） */
+      停工日早於竣工期限、尚未復工：halted＝true（原期限待核對，不列入正式逾期）
+      同一核定文號（展延與停工之間、或重複登錄）的天數只計一次 */
   function plannedCompletion(p, cal) {
     const b = p.build || {},
       unit = b.unit === "工作天" ? "工作天" : "日曆天",
       roll = b.rollHoliday !== "不順延",
+      exts = extList(b),
       ext = extTotal(b),
       stops = stopRows(b),
       issues = [];
+    exts.filter(x => x.dup >= 0).forEach(x => issues.push(`展延第 ${x.i + 1} 筆與第 ${x.dup + 1} 筆核定文號相同，天數只計一次`));
+    const used = new Set(exts.map(x => docKey(x.doc)).filter(Boolean));
     let add = 0;
     stops.forEach((x, i) => {
       if (!C.valid(x.e) || x.mode !== "淨增") return;
+      const k = docKey(x.doc);
+      if (k && used.has(k)) {
+        issues.push(`停工第 ${i + 1} 筆的核定文號已列在展延或前一筆停工，天數只計一次`);
+        return;
+      }
+      if (k) used.add(k);
       if (isInt(x.days)) add += +x.days;
       else issues.push(`停工第 ${i + 1} 筆的核定淨增天數須為整數`);
     });
     let date = "",
       how = "";
+    const tail = unit === "日曆天" ? (roll ? "；末日遇假日順延" : "；末日遇假日不順延") : "";
+    // 原訂竣工日（開工日＋契約工期，不含展延、停工）；現行預定竣工日由自動計算或手動覆寫
+    const orig = b.start && num(b.days) ? countDays(b.start, num(b.days), unit, true, cal, roll) : "";
+    const calc = b.start && num(b.days) ? countDays(b.start, num(b.days) + ext + add, unit, true, cal, roll) : "";
     if (b.due) {
       date = C.valid(b.due) ? b.due : "";
-      how = date ? "手動輸入" + (add ? "（停工核定淨增天數請自行計入）" : "") : "手動輸入的日期無效，請核對";
+      how = date
+        ? "手動覆寫" + (calc && calc !== date ? `（依開工日、工期與核定天數計算為 ${C.roc(calc)}）` : "") +
+          (add ? "（停工核定淨增天數請自行計入）" : "")
+        : "手動輸入的日期無效，請核對";
     } else if (b.start && num(b.days)) {
-      date = countDays(b.start, num(b.days) + ext + add, unit, true, cal, roll);
-      const tail = unit === "日曆天" ? (roll ? "；末日遇假日順延" : "；末日遇假日不順延") : "";
+      date = calc;
       how = `開工日起 ${num(b.days)}${ext ? "＋展延 " + ext : ""}${add ? "＋停工核定淨增 " + add : ""} ${unit}（含開工當日${tail}）`;
       if (!date) how = "工期或展延天數須為整數，請核對";
       const trial = date && (unit === "工作天" || roll) ? cal.coverNote(b.start, date) : "";
@@ -219,10 +252,21 @@
     // 停工中：停工日早於目前竣工期限、還沒有復工日
     const halt = stops.find(x => C.valid(x.s) && !C.valid(x.e) && date && x.s < date);
     if (issues.length) how += "；【請核對】" + issues.join("；");
-    return { date, how, stopDays: add, halted: !!halt, haltFrom: halt ? halt.s : "" };
+    return { date, how, stopDays: add, halted: !!halt, haltFrom: halt ? halt.s : "", orig, manual: !!b.due, exts, extDays: ext };
   }
 
   // ---------- 三、竣工驗收至保固（沿用 checklist.js） ----------
+  /** 公文簽稿登錄為「已陳核／已發文」的日期：簽請驗收、驗收通知取第一次，限期改正取最近一次 */
+  function issuedDates(p) {
+    const out = {};
+    ((p.gov || {}).issued || []).forEach(x => {
+      const d = C.twDate(x && x.at);
+      if (!x || !d) return;
+      if (x.doc === "fixNotice") out.fixNotice = !out.fixNotice || d > out.fixNotice ? d : out.fixNotice;
+      else if (!out[x.doc] || d < out[x.doc]) out[x.doc] = d;
+    });
+    return out;
+  }
   function acceptRows(p, cal, now, plan, school) {
     const b = p.build || {};
     const ev = C.evaluate(p.chk, now, {
@@ -235,6 +279,7 @@
       amount: b.amount,
       preTh: school.preTh,
       auditTh: school.auditTh,
+      issued: issuedDates(p),
     });
     ev.rows.forEach(r => {
       r.key = r.i;
@@ -300,7 +345,7 @@
     const buildStatus = b.start
       ? plan.halted
         ? "停工中"
-        : ((p.chk || {}).dates || {}).report
+        : ((p.chk || {}).dates || {}).report || ((p.chk || {}).dates || {}).vrep
           ? "已報竣"
           : "施工中"
       : b.award
@@ -477,6 +522,42 @@
     return step("本案已結案", "所有項目都已完成", "chk", "");
   }
 
+  /* ---------- 待補資料：依起始階段與目前進度，只列這次辦理真正需要、卻還空著的欄位 ----------
+     已略過的階段（中途建檔、學校自辦）與選填欄位不列；一案可能缺好幾項，首頁同案只顯示一行 */
+  function gaps(p, school, ev) {
+    const t = p.tech || {},
+      b = p.build || {},
+      d = (p.chk || {}).dates || {},
+      entry = p.entryStage || "",
+      out = [];
+    const add = (label, sub, sel) => out.push({ label, sub, sel });
+    const accStarted = !!(ev && ev.accept && ev.accept.started);
+    const mid = ["build", "chk", "warranty"].includes(entry);
+    if (!noTech(p) && !mid && !b.award && !b.start && !accStarted) {
+      if ((p.docs || {}).sign && !t.sign) add("技術服務簽約日", "tech", "#tt-sign");
+      if (C.valid(t.sign) && !t.start) add("甲方書面通知開始日", "tech", "#tt-start");
+    }
+    // 施工：已決標、已開工、已填廠商或從施工建檔才要求；從竣工驗收或保固建檔的工程不回頭要求
+    const buildOn = entry !== "chk" && entry !== "warranty" && !!(b.award || b.start || b.name || entry === "build" || accStarted);
+    if (buildOn) {
+      if (!b.name) add("施工廠商全銜", "build", "#bf-name");
+      if (!num(b.amount)) add("工程契約金額", "build", "#bf-amount");
+      if (!num(b.budget)) add("工程預算金額", "build", "#bf-budget");
+      if (!b.due && (!b.start || !num(b.days))) add(!b.start ? "開工日" : "工期（天）", "build", !b.start ? "#bf-start" : "#bf-days");
+    }
+    if (C.valid(d.accept) && !C.wholeMonths(d.years) && !C.valid(d.refund)) add("保固期（年）", "chk", "#cd-years");
+    return out;
+  }
+  /** 畫面上顯示的工程名稱：承辦填的簡稱或案名優先；兩者都空白（或系統預設「未命名工程」）才取施工契約名稱 */
+  function displayName(p, fallback) {
+    p = p || {};
+    const ok = s => {
+      s = String(s || "").trim();
+      return s && s !== "未命名工程" ? s : "";
+    };
+    return ok(p.name) || ok(p.title) || ok((p.build || {}).title) || (fallback === undefined ? "未命名工程" : fallback);
+  }
+
   // ---------- 通知 ----------
   function contacts(p) {
     const b = p.build || {},
@@ -582,7 +663,7 @@
   };
   function calendarEvents(p, school, link, now) {
     const ev = evaluate(p, school, now),
-      name = p.name || p.title || "未命名工程",
+      name = displayName(p),
       out = [];
     const short = s => {
       s = String(s || "")
@@ -647,6 +728,19 @@
   const EXT_LABEL = { d: "核定日期", days: "天數", doc: "文號／事由" },
     F_LABEL = { s: "狀態", d: "完成日期", n: "備註", nt: "LINE 通知日" };
   const TECH_LABEL = { sign: "簽約日", start: "通知開始日", daysUnit: "交付期限計算" };
+  const SESS_LABEL = {
+    kind: "階段",
+    re: "複驗對象",
+    date: "預定日期",
+    time: "時間",
+    place: "地點",
+    held: "實際辦理日",
+    result: "結果",
+    defects: "缺失項目",
+    fixDue: "改正期限",
+  };
+  const DEP_LABEL = { d: "實際發還日", amt: "發還金額", note: "說明" };
+  const FU_LABEL = { text: "內容", owner: "目前等誰", follow: "下次追蹤日", status: "狀態", done: "辦結日", n: "辦理情形" };
   function flat(o, pre, out) {
     if (o === null || o === undefined) return out;
     if (typeof o !== "object") {
@@ -684,12 +778,18 @@
       const it = C.ITEMS[+k[2]];
       return `竣工驗收 項${+k[2] + 1}「${cut(it ? it[1] : "", 14)}」・${F_LABEL[k[3]] || k[3]}`;
     }
+    if (k[0] === "chk" && k[1] === "sess") return `竣工驗收・驗收場次第 ${+k[2] + 1} 場・${SESS_LABEL[k[3]] || k[3]}`;
+    if (k[0] === "chk" && k[1] === "depLog") return `保固保證金發還紀錄第 ${+k[2] + 1} 筆・${DEP_LABEL[k[3]] || k[3]}`;
+    if (k[0] === "contact") return "公文簽稿・本案" + (k[1] === "tel" ? "聯絡電話" : "聯絡人");
+    if (k[0] === "follows") return `追蹤事項第 ${+k[1] + 1} 筆・${FU_LABEL[k[2]] || k[2]}`;
     if (k[0] === "adv") return "契約進階欄位 " + k[1];
     if (k[0] === "docs") return k[1] === "tender" ? "下載招標版契約" : k[1] === "sign" ? "下載簽約版契約" : path;
     if (k[0] === "gov") {
       const d = G.GovDocs && G.GovDocs.DOCS.find(x => x.id === k[1]);
-      const f = d ? d.fields({ d: {}, pre: false }).find(x => x[0] === k[2]) : null;
-      return `簽稿「${d ? d.label : k[1]}」・${f ? f[1] : k[2]}`;
+      const key = k[2] === "ov" ? k[3] : k[2];
+      const f = d ? d.fields({ d: {}, pre: false }).find(x => x[0] === key) : null;
+      if (k[2] === "sess") return `簽稿「${d ? d.label : k[1]}」・選定的場次`;
+      return `簽稿「${d ? d.label : k[1]}」・${f ? f[1] : key}${k[2] === "ov" ? "（這一份另改）" : ""}`;
     }
     return path;
   }
@@ -706,7 +806,16 @@
     } catch (e) {
       old = {};
     }
-    const skip = /^(updatedAt|updatedBy|id|changes|v|folder)$|^(files|snap)(\.|$)|\.(flow|flowLog)(\.|$)/;
+    const skip = new RegExp(
+      [
+        "^(updatedAt|updatedBy|id|changes|v|folder)$",
+        "^(files|snap)(\\.|$)",
+        "\\.(flow|flowLog)(\\.|$)",
+        "^gov\\.issued(\\.|$)",
+        "\\.ov\\.sid$",
+        "^(chk\\.sess|follows|chk\\.depLog)\\.\\d+\\.(id|at|by|src)$",
+      ].join("|")
+    );
     const show = (v, money) =>
       v === undefined
         ? ""
@@ -724,6 +833,11 @@
         money = /金額|（元）|費/.test(label);
       out.push([label, show(a[k], money), show(b[k], money)]);
     });
+    // 公文登錄為已陳核／已發文：一份一行（保存的全文不逐字列入修改紀錄）
+    const hadIss = new Set(((old.gov || {}).issued || []).map(x => x && x.id));
+    ((p.gov || {}).issued || [])
+      .filter(x => x && !hadIss.has(x.id))
+      .forEach(x => out.push([`公文簽稿・登錄${x.kind === "函" ? "已發文" : "已陳核"}「${x.label || x.doc}」`, "", x.subject || ""]));
     const fa = old.files || {},
       fb = p.files || {};
     Object.keys(fb).forEach(key => {
@@ -846,7 +960,7 @@
           items.push([
             r.due,
             r.left,
-            p.name || p.title || "",
+            displayName(p, ""),
             "技術服務履約",
             r.item,
             r.who.replace("技服廠商", "技術服務廠商"),
@@ -859,7 +973,7 @@
           items.push([
             r.due,
             r.left,
-            p.name || p.title || "",
+            displayName(p, ""),
             "竣工驗收・" + C.STAGES[r.stage],
             r.item,
             r.who,
@@ -896,6 +1010,10 @@
     evaluate,
     plannedCompletion,
     extTotal,
+    extList,
+    gaps,
+    displayName,
+    issuedDates,
     contacts,
     notifiable,
     message,

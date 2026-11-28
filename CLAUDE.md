@@ -43,7 +43,7 @@
 ## 測試（改完、推送前都要跑）
 
 ```bash
-LTS_DEPLOYED=1 TZ=Asia/Taipei python3 tests/lts_smoke_and_core.py   # 前端 17 項，需要 Python Playwright 和 Chromium
+LTS_DEPLOYED=1 TZ=Asia/Taipei python3 tests/lts_smoke_and_core.py   # 前端 26 項，需要 Python Playwright 和 Chromium
 node tests/lts_backend_test.js                                       # 後端 22 項（在 Node 裡實際執行 後端_Code.gs）
 ```
 
@@ -76,6 +76,15 @@ node tests/lts_backend_test.js                                       # 後端 22
 - 不要清空或改動 `config.js` 的正式網址。
 - 刪除工程、清空試算表、刪除 GitHub 分支或 repo 前，先問使用者。
 - 不要加入外部字型、外部 CDN 或追蹤碼（學校網路可能擋掉，也拖慢開啟速度）。
+
+## 資料連動（20261129a 起）
+
+- 驗收場次 `p.chk.sess`：初驗、驗收、複驗分場保存（預定日期、時間、地點、實際辦理日、結果、缺失項目、改正期限）。
+  簽請辦理驗收、驗收通知共用同一場的日期時間地點；限期改正函引用當次「不合格」場次。合格日仍以「關鍵日期」為正式紀錄（一鍵「同日」登錄）。
+- `p.gov[文件].ov`＝這一份另改的值（只來自舊版草稿或承辦選擇）；`p.gov.issued`＝登錄為已陳核／已發文時保存的全文（每案最多 12 份）。
+- `p.chk.depLog`＝保固保證金實際發還紀錄；`p.contact`＝本案聯絡窗口（空白＝學校設定的公務聯絡人）；`p.follows`＝由「先記下來」轉成的追蹤事項。
+- 畫面上的工程名稱一律用 `Lifecycle.displayName(p)`（簡稱 → 案名 → 施工契約名稱）；正式契約與公文仍取各自欄位。
+- 後端沒有改，工程資料仍整筆存成 JSON（單一工程上限約 45,000 字）。
 
 ## 介面原則
 
