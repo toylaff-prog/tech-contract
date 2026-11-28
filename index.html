@@ -304,6 +304,13 @@ dialog.dlg.wide{width:min(980px,96vw)}
 .impt input.inp,.impt select.inp{width:100%}
 .cand{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
 .impsum{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--field);line-height:1.7}
+.decide{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:10px 14px;margin:10px 0}
+.decide .stg{margin-top:0}
+.dfgrp-h{margin:8px 0 2px;font-weight:700;font-size:16px}
+.impfold{margin:10px 0}
+.impfold>summary{cursor:pointer;font-weight:700;padding:6px 0}
+.quickny{background:var(--sky);border-radius:14px;padding:12px 14px;margin:0 0 14px}
+select.inp.short{width:auto;max-width:100%}
 /* 新舊版差異：刪除的字加刪除線、新增的字淺綠底粗體；去年填的值加底線，今年的填寫處以方框／底線表示 */
 .dfrow{border-top:1px solid var(--line);padding:10px 0}
 .dfsec{font-size:15px;color:var(--mute)}
@@ -590,6 +597,9 @@ dialog.dlg{border-radius:20px}
       <h3 style="font-size:20px;margin:18px 0 6px">常見問題</h3>
       <dl class="faq">
         <dt>要新增一件工程？</dt><dd>按左上「＋ 新增工程」，選從哪個階段開始；已經在施工或驗收的工程，前面不用補填。</dd>
+        <dt>要做今年的契約，想用去年的當底？</dt><dd>去年的工程已在系統裡：打開它，按標題下方的「📋 沿用此案建立新年度」，<!--
+          -->去年的勾選與設定都保留、廠商與金額清空、年度自動改，填今年的預估建造費用就能下載招標版。<!--
+          -->只有去年的 Word 檔：按左上「📄 匯入歷年契約」選檔案，照「要您決定的事」選完，按「建立今年工程」。</dd>
         <dt>文件送出去了，怕忘記追？</dt><dd>點開首頁最下面的「表件追蹤／LINE 催辦」，按表件名稱，選「目前等誰」和「下次追蹤日」，按「儲存」；到時候首頁會提醒你。</dd>
         <dt>要催廠商或監造？</dt><dd>點開首頁最下面的「表件追蹤／LINE 催辦」，按「LINE 傳送」或「複製訊息」。
           用電腦時，按「LINE 傳送」會先複製訊息，再貼到電腦版 LINE 的聊天室就好。</dd>
@@ -615,8 +625,8 @@ dialog.dlg{border-radius:20px}
       <ul>
         <li>新增工程時可選從哪個階段開始（契約準備／已有技服／直接施工／驗收／保固追蹤），也可設定學校自辦或無委託技術服務；<!--
           -->中途建檔不必回頭補填前面的欄位。已經建好的工程，也可以在工程頁標題下方的「起始階段」選單隨時更改，已填的資料都會保留。</li>
-        <li>「匯入歷年契約」會把去年的 Word 契約逐段和今年範本比對，在「新舊版差異」列出改寫、新增、刪掉的條文，<!--
-          -->並推出去年在改寫處勾了什麼、填了什麼；打勾「套用去年」的才會帶入今年。去年用的是舊版範本時，<!--
+        <li>「匯入歷年契約」會把去年的 Word 契約逐段和今年範本比對：去年和今年不同的勾選（包括條文改寫的地方）列在「要您決定的事」，<!--
+          -->打勾「沿用去年」的才會帶入今年；新版新增、刪掉的條文與其他文字修改收在「其他差異，供參考」。去年用的是舊版範本時，<!--
           -->也可以先到「範本管理」上傳那一版範本，按「先存成待審版（不啟用）」再匯入，辨識會更完整；目前使用的範本不會改變。</li>
         <li>第一次使用先到「學校設定」確認一次（保險、違約金、仲裁、申訴會、放假日等）。每年人事行政總處公告新年度辦公日曆表後，<!--
           -->補上放假日，並在「已維護假日資料年度」加上該年；期限跨入沒有維護的年度時，會標示「日期為試算」。</li>
@@ -675,15 +685,15 @@ dialog.dlg{border-radius:20px}
   <div class="dlgh"><h2 id="histH">修改紀錄</h2><button type="button" class="ghost" data-close="1">關閉</button></div>
   <div id="histBody"></div>
 </dialog>
-<script src="config.js?v=20261128d-lts"></script>
-<script src="engine.js?v=20261128d-lts"></script>
-<script src="checklist.js?v=20261128d-lts"></script>
-<script src="lifecycle.js?v=20261128d-lts"></script>
-<script src="govdocs.js?v=20261128d-lts"></script>
+<script src="config.js?v=20261128e-lts"></script>
+<script src="engine.js?v=20261128e-lts"></script>
+<script src="checklist.js?v=20261128e-lts"></script>
+<script src="lifecycle.js?v=20261128e-lts"></script>
+<script src="govdocs.js?v=20261128e-lts"></script>
 <script>
 {
   /* 版本號：與 sw.js 的 VERSION、上方各個 script 標籤的 ?v= 參數保持一致 */
-  const VER = "20261128d-lts";
+  const VER = "20261128e-lts";
   const E = window.ContractEngine,
     CFG = window.TSC_CONFIG || {};
   /* 用到才載入：Word 壓縮（JSZip，放在本站，離線也能用）、範本比對、匯入去年契約、Excel 報表 */
@@ -1479,7 +1489,10 @@ dialog.dlg{border-radius:20px}
     const imported = p.importedFrom
       ? `<p class="note">由去年契約「${esc(p.importedFrom.file)}」匯入（${esc(tm(p.importedFrom.at))}` +
         `${p.importedFrom.by ? "・" + esc(p.importedFrom.by) : ""}）。去年的廠商、金額與履約紀錄沒有帶入。</p>`
-      : "";
+      : p.fromProject
+        ? `<p class="note">沿用「${esc(p.fromProject.name)}」建立（${esc(tm(p.fromProject.at))}` +
+          `${p.fromProject.by ? "・" + esc(p.fromProject.by) : ""}）。去年的廠商、金額、費率與履約紀錄沒有帶入。</p>`
+        : "";
     const scopeNote =
       p.techScope === "self" || p.techScope === "none"
         ? `<div class="banner" style="margin:0 0 12px">本案設定為「${p.techScope === "self" ? "學校自辦" : "無委託技術服務"}」，` +
@@ -2330,7 +2343,8 @@ dialog.dlg{border-radius:20px}
         `type="button" class="link" data-folder="1">📁 雲端資料夾</button><button type="button" class="link" ` +
         `data-hist="1">🕘 修改紀錄</button>`
       : ""
-  }<label class="entrysel">起始階段<select id="entrySel" class="inp" title="從哪個階段開始建檔；前面的階段不必補填">${ENTRY_OPTS.map(
+  }<button type="button" class="link" data-newyear="1">📋 沿用此案建立新年度</button>` +
+    `<label class="entrysel">起始階段<select id="entrySel" class="inp" title="從哪個階段開始建檔；前面的階段不必補填">${ENTRY_OPTS.map(
     ([v, label]) => `<option value="${v}" ${v === (p.entryStage || "proj") ? "selecte" + "d" : ""}>${esc(label)}</option>`
   ).join("")}</select></label><span class="hint" id="wmsg" role="status"></span></div>
   ${projSummary(st.cur, ev)}
@@ -2360,6 +2374,10 @@ dialog.dlg{border-radius:20px}
     }
     if (e.target.closest("button[data-hist]")) {
       openHistory();
+      return;
+    }
+    if (e.target.closest("button[data-newyear]")) {
+      newYearFrom(st.cur);
       return;
     }
     const g = e.target.closest("button[data-gosub]");
@@ -3692,9 +3710,19 @@ dialog.dlg{border-radius:20px}
     IMP.res = null;
     IMP.file = "";
     IMP.id = null;
+    const nm = id => String(st.projects[id].name || st.projects[id].title || "");
+    const ids = Object.keys(st.projects).sort((a, b) => nm(b).localeCompare(nm(a), "zh-Hant"));
+    const quick = ids.length
+      ? `<div class="quickny"><p style="margin:0 0 8px"><b>最快：去年的工程已在系統裡</b>，直接沿用它建立今年的工程` +
+        `（去年的勾選與設定都保留；廠商、金額清空；年度自動改）。</p><div class="tools"><label>去年的工程　` +
+        `<select id="impFromProj" class="inp short">${ids
+          .map(id => `<option value="${esc(id)}">${esc(st.projects[id].name || st.projects[id].title || "未命名工程")}</option>`)
+          .join("")}</select></label><button type="button" class="primary" id="impNewYear">沿用此案建立新年度</button></div></div>
+        <h3 class="stg">或匯入去年的 Word 契約</h3>`
+      : "";
     $("#impBody").innerHTML =
-      `<p>選去年的 Word 契約，系統會讀出去年填的內容，讓你逐項決定今年要沿用還是改寫，再建立今年的工程。<b>去年的檔案不會被修改。</b></p>
-    <div class="tools"><button type="button" class="primary" id="impPick">選擇去年的 Word（.docx）</button></div>
+      `${quick}<p>選去年的 Word 契約，系統會讀出去年填的內容，讓你逐項決定今年要沿用還是改寫，再建立今年的工程。<b>去年的檔案不會被修改。</b></p>
+    <div class="tools"><button type="button" class="${ids.length ? "ghost" : "primary"}" id="impPick">選擇去年的 Word（.docx）</button></div>
     <p class="hint">只能讀 .docx。舊的 .doc 請用 Word 開啟後「另存新檔」成 .docx；PDF 或掃描檔請打開後全選複製，貼到下方。</p>
     <details id="impPasteBox"><summary>改用貼上契約文字</summary><textarea id="impPaste" class="ta" ` +
       `rows="6" placeholder="把去年契約的文字整份貼在這裡"></textarea><div class="tools"><button type="button" ` +
@@ -3791,12 +3819,28 @@ dialog.dlg{border-radius:20px}
       msg.textContent = "讀不到這個檔案：" + (e.message || e) + "。可改用「貼上契約文字」。";
     }
   }
+  /* ---------- 年度：去年 +1，但至少是今年（兩年前的契約直接改成今年） ---------- */
+  const rocYear = () => +C.today().slice(0, 4) - 1911;
+  const nextYear = y => Math.max(+y + 1, rocYear());
+  const yearIn = s => (/(\d{3})(?=年)/.exec(String(s || "")) || [])[1] || "";
+  const swapYear = (s, a, b) => String(s || "").replace(new RegExp(a + "(?=年)", "g"), b);
+  // 填寫點的簡短說明（勾選：方框後面的文字；填空：前面的文字）
+  function ptLabel(id) {
+    const p = st.tpl.points.find(x => x.id === id) || {},
+      c = String(p.ctx || "");
+    if (p.kind === "勾選") return (c.split("【☐】")[1] || "").split(/[□■，。；、：]/)[0].trim().slice(0, 18) || id;
+    return (c.split("【＿＿】")[0] || "").split(/[，。；、：（）]/).pop().slice(-16) || id;
+  }
+  /* 核對畫面：最上面只放「要您決定的事」；其餘（已沿用的欄位、供參考的差異）收起來 */
   function impReview() {
     const r = IMP.res,
-      Fv = r.fields,
-      yr = (/(\d{3})年/.exec(Fv.title.last || IMP.file) || [])[1] || "";
+      Fv = r.fields;
     const stem = IMP.file.replace(/\.docx$/i, "");
     Fv.name = { last: stem === "貼上的文字" ? "" : stem, ctx: "（來源檔名）", sure: stem !== "貼上的文字" };
+    // 案名與簡稱各自依自己的年度往後（檔名和契約內文的年度可能不同）
+    const yr = { name: yearIn(Fv.name.last), title: yearIn(Fv.title.last) };
+    const main = yr.title || yr.name;
+    IMP.year = main ? { yr, from: main, to: String(nextYear(main)), on: false } : null;
     const low = r.total && r.found / r.total < 0.35;
     const cell = ([k, label, kind, pol]) => {
       const f = Fv[k] || { last: "" },
@@ -3813,19 +3857,18 @@ dialog.dlg{border-radius:20px}
         ctl =
           `<select class="inp" data-imp="${k}" aria-label="今年採用值：${esc(label)}">` +
           `<option value="">${kind === "yn" ? "（未辨識，請選）" : "請選擇"}</option>${impOptions(k)
-          .map(o => `<option ${o === now ? "selected" : ""}>${esc(o)}</option>`)
-          .join("")}</select>`;
+            .map(o => `<option ${o === now ? "selected" : ""}>${esc(o)}</option>`)
+            .join("")}</select>`;
       const use =
         pol === "blank" && last ? `<button type="button" class="link" data-impuse="${k}" data-v="${esc(last)}">沿用去年</button>` : "";
       const cands =
         (f.candidates || []).length && (f.candidates.length > 1 || !f.sure)
           ? `<div class="hint">${
-              f.candidates.length > 1 ? `去年契約出現 ${f.candidates.length} ` + `個金額` : "找到 1 個金額（信心不足）"
+              f.candidates.length > 1 ? `去年契約出現 ${f.candidates.length} 個金額` : "找到 1 個金額（信心不足）"
             }，要沿用請點選：</div>${f.candidates
               .map(
                 c =>
-                  `<div class="cand">` +
-                  `<button type="button" class="ghost" data-impuse="${k}" ` +
+                  `<div class="cand"><button type="button" class="ghost" data-impuse="${k}" ` +
                   `data-v="${esc(c.value)}">${esc(nf(c.value))} 元</button><span ` +
                   `class="hint">${esc(c.label)}｜…${esc(c.ctx)}…</span></div>`
               )
@@ -3838,52 +3881,90 @@ dialog.dlg{border-radius:20px}
           : `<span class="hint">${(f.candidates || []).length > 1 ? "多個候選" : (f.candidates || []).length ? "見右側候選" : "辨識不到"}</span>`) +
         (f.partial ? `<div class="hint danger">只辨識到部分勾選點，請確認</div>` : "");
       return (
-        `<tr><td data-l="欄位"><b>${esc(label)}</b>${
-          pol === "blank" ? '<div class="hint">' + "今年預設留白</div>" : ""
-        }</td><td data-l="去年辨識值">${lastTxt}${
-          f.ctx ? `<details><summary>` + `原文</summary><span class="hint">…${esc(f.ctx)}…</span></details>` : ""
-        }</td><td ` + `data-l="今年採用值">${ctl}${use}${cands}${opts}</td></tr>`
+        `<tr><td data-l="欄位"><b>${esc(label)}</b>${pol === "blank" ? '<div class="hint">今年預設留白</div>' : ""}</td>` +
+        `<td data-l="去年辨識值">${lastTxt}${
+          f.ctx ? `<details><summary>原文</summary><span class="hint">…${esc(f.ctx)}…</span></details>` : ""
+        }</td><td data-l="今年採用值">${ctl}${use}${cands}${opts}</td></tr>`
       );
     };
     $("#impBody").innerHTML =
-      `<div class="banner ok" style="margin:0 0 10px">來源：<b>${esc(IMP.file)}</b>　建立後套用目前啟用的契約範本：<b>` +
-      `工程會 ${esc(st.tpl.version || "")}${st.tpl.id === "builtin" ? "（內建）" : "（上傳版）"}</b></div>
+      `<div class="banner ok" style="margin:0 0 10px">來源：<b>${esc(IMP.file)}</b>｜建立後套用工程會 ` +
+      `${esc(st.tpl.version || "")} 版範本</div>
     ${impVerNote()}
-    ${low ? `<div class="banner">只辨識到 ${r.found} 處填寫點，去年可能用了不同版本的範本或改過條文，請逐欄核對。</div>` : ""}
-    ${
-      yr
-        ? `<div class="tools"><span class="hint">案名、簡稱裡的年度不會自動改。</span><button type="button" ` +
-          `class="ghost" id="impYear" data-y="${yr}">把「${yr}」改成「${+yr + 1}」（只改簡稱與案名）</button></div>`
-        : ""
-    }
+    ${low ? `<div class="banner">只辨識到 ${r.found} 處填寫點，去年可能用了不同版本的範本或改過條文，請展開「已沿用去年的內容」逐欄核對。</div>` : ""}
+    <p class="note" id="impYearLine" hidden></p>
+    <section class="decide" aria-labelledby="impDecH"><h3 class="stg" id="impDecH">要您決定的事</h3>
+      <div id="impNeed"></div><div id="impRev"></div><div id="impDiff"></div>
+      <p class="note" id="impNone" hidden>沒有需要決定的事，可以直接按「建立今年工程」。</p></section>
+    <details class="impfold" id="impKeep"><summary id="impKeepSum">已沿用去年的內容</summary>
     <table class="stack impt"><thead><tr><th style="width:9em">欄位</th><th>去年辨識值</th><th ` +
-      `style="width:45%">今年採用值</th></tr></thead><tbody>${IMP_ROWS.map(cell).join("")}</tbody></table>
-    <div id="impDiff"></div>
-    <div id="impRev"></div>
-    <p class="note">特約條款、手寫修改的條文不會自動帶入（Word 匯入時會列在「新舊版差異」），建立後請在「契約進階欄位」或下載的 Word 核對。<!--
+      `style="width:45%">今年採用值</th></tr></thead><tbody>${IMP_ROWS.map(cell).join("")}</tbody></table></details>
+    <details class="impfold" id="impRef" hidden><summary id="impRefSum">其他差異，供參考</summary><div id="impRefBody"></div></details>
+    <p class="note">特約條款、手寫修改的條文不會自動帶入（Word 匯入時列在「其他差異，供參考」），建立後請在「契約進階欄位」或下載的 Word 核對。<!--
     -->去年的履約進度、收件與核定日期、附件、下載紀錄都不會帶入。</p>
     <div class="impsum" id="impSum"></div><div class="msg" id="impMsg" role="status"></div>`;
+    impYearApply(true);
+    impNeedRender();
     $("#impFoot").hidden = false;
     $("#impGo").textContent = "建立今年工程";
     $("#impGo").disabled = false;
     impRevRender();
     impSummary();
   }
+  // 案名、簡稱的年度自動改成今年（可改回）
+  function impYearApply(on) {
+    const y = IMP.year,
+      line = $("#impYearLine");
+    if (!y || y.from === y.to) return void (line.hidden = true);
+    if (y.on !== on) {
+      ["name", "title"].forEach(k => {
+        const el = $(`#impBody [data-imp="${k}"]`),
+          f = y.yr[k],
+          t = f && String(nextYear(f));
+        if (el && f && f !== t) el.value = on ? swapYear(el.value, f, t) : swapYear(el.value, t, f);
+      });
+      y.on = on;
+    }
+    line.hidden = false;
+    line.innerHTML = on
+      ? `案名與簡稱的年度已由 ${y.from} 改為 ${y.to}。<button type="button" class="link" id="impYearToggle">改回 ${y.from}</button>`
+      : `案名與簡稱維持 ${y.from} 年度。<button type="button" class="link" id="impYearToggle">改為 ${y.to}</button>`;
+  }
+  // 必填但沒讀到的欄位：直接在「要您決定的事」選，和下方表格同步
+  function impNeedRender() {
+    const v = impValues(),
+      lab = Object.fromEntries(IMP_ROWS.map(r => [r[0], r[1]])),
+      F = IMP.res.fields;
+    const ks = ["type", "plan", "design", "super", "shape", "method"].filter(k => !v[k]);
+    $("#impNeed").innerHTML = ks.length
+      ? `<p class="dfgrp-h">去年契約沒有讀到，請選：</p><ul class="dfitems">${ks
+          .map(k => {
+            const f = F[k] || {},
+              was = f.last ? `去年：${f.last}` : f.options ? `去年同時勾了：${f.options.join("、")}` : "去年契約沒有讀到";
+            return (
+              `<li><label>${esc(lab[k])}${k === "method" ? "（可建立後再選）" : ""}　<select class="inp short" data-impproxy="${k}">` +
+              `<option value="">請選擇</option>${impOptions(k)
+                .map(o => `<option>${esc(o)}</option>`)
+                .join("")}</select></label><span class="hint">${esc(was)}</span></li>`
+            );
+          })
+          .join("")}</ul>`
+      : "";
+  }
   function impVerNote() {
     const v = Object.assign({}, IMP.ver);
     if (!v.want) return "";
     v.used = ContractImport.versionOf(v.used) || v.used; // 不顯示「（待審）」等字樣
     if (v.exact && v.cur) return "";
-    if (v.exact)
-      return `<p class="note">去年契約是工程會 ${esc(v.want)} 版，已用範本管理裡的 ${esc(v.used)} 版辨識；建立後套用目前的範本。</p>`;
+    if (v.exact) return `<p class="note">去年契約是工程會 ${esc(v.want)} 版，已用範本管理裡的同一版辨識。</p>`;
     return (
-      `<div class="banner">去年契約是工程會 ${esc(v.want)} 版，和今年的 ${esc(ContractImport.versionOf(st.tpl.version) || "")} 版不同，` +
-      `範本管理裡沒有這一版。改寫過的條文會列在下方「新舊版差異」，請逐項確認。${
-        API ? `（到「範本管理」上傳 ${esc(v.want)} 版範本、按「先存成待審版（不啟用）」後再匯入，辨識會更完整。）` : ""
+      `<div class="banner">去年契約是工程會 ${esc(v.want)} 版（今年是 ${esc(ContractImport.versionOf(st.tpl.version) || "")} 版），` +
+      `範本管理裡沒有這一版；條文改寫的地方已列在下方，請確認。${
+        API ? `到「範本管理」上傳 ${esc(v.want)} 版範本並按「先存成待審版（不啟用）」，可辨識得更完整。` : ""
       }</div>`
     );
   }
-  /* 需人工確認：依「今年採用值」產生的契約重新比對（類型、階段、計價方式改了，清單跟著變） */
+  /* 去年和今年設定不同的勾選或填寫（條文相同、讀得到的位置）：依「今年採用值」重新比對 */
   function impRevRender() {
     const keep = new Set([...document.querySelectorAll("#impRev [data-imprev]:checked")].map(c => c.dataset.imprev));
     const base = impBuild(NEWP(), true);
@@ -3891,29 +3972,20 @@ dialog.dlg{border-radius:20px}
     const now = E.computeValues(base, st.school, "sign").values;
     IMP.now = now;
     IMP.res.review = ContractImport.reviewList(IMP.res.values, IMP.res.ctx, st.tpl.points, now);
-    const r = IMP.res;
-    $("#impRev").innerHTML =
-      `<h3 class="stg">需人工確認（${r.review.length}）<small>去年和今年這份設定會產生的內容不同的勾選或填寫；勾選才會帶入成本案設定</small></h3>
-    ${
-      r.review.length
-        ? `<table class="stack"><tbody>${r.review
-            .map(
-              x =>
-                `<tr><td ` +
-                `data-l="帶入">${
-                  x.shape
-                    ? "—"
-                    : `<input type="checkbox" ` +
-                      `data-imprev="${esc(x.id)}" ${keep.has(x.id) ? "checked" : ""} ` +
-                      `aria-label="帶入 ${esc(x.id)}">`
-                }</td><td data-l="條次">${esc(x.sec)}<div ` +
-                `class="hint">${esc(x.id)}</div></td><td data-l="去年">${esc(x.old)}</td><td ` +
-                `data-l="今年">${esc(x.now)}</td><td data-l="原文"><span class="hint">…${esc(x.ctx || "")}…</span>` +
-                `</td></tr>`
-            )
-            .join("")}</tbody></table>`
-        : `<p class="note">沒有發現和今年設定不同的個案勾選。</p>`
-    }`;
+    const list = IMP.res.review.filter(x => !x.shape); // 開口契約由「契約型態」決定
+    $("#impRev").innerHTML = list.length
+      ? `<p class="dfgrp-h">去年和今年設定不同的勾選或填寫：</p><ul class="dfitems">${list
+          .map(x => {
+            const lb = ptLabel(x.id);
+            return (
+              `<li><label><input type="checkbox" data-imprev="${esc(x.id)}" ${keep.has(x.id) ? "checked" : ""} ` +
+              `aria-label="沿用去年：${esc(x.sec)} ${esc(lb)}"> 沿用去年</label><span><b>${esc(x.sec)}</b> ${esc(lb)}` +
+              `　去年 ${esc(x.old)}，今年 ${esc(x.now)}</span><details><summary>條文</summary>` +
+              `<span class="hint">…${esc(x.ctx || "")}…</span></details></li>`
+            );
+          })
+          .join("")}</ul>`
+      : "";
     impDiffRender();
   }
   /* ---------- 新舊版差異 ---------- */
@@ -3940,7 +4012,7 @@ dialog.dlg{border-radius:20px}
   const dfLines = r =>
     `<div class="dfline"><span class="dflab">去年</span><span>${dfSegs(r.old)}</span></div>` +
     `<div class="dfline"><span class="dflab">今年</span><span>${dfSegs(r.now)}</span></div>`;
-  // 今年這份設定在這個填寫點會產生什麼（與「需人工確認」相同的判斷）
+  // 今年這份設定在這個填寫點會產生什麼（與 reviewList 相同的判斷）
   function dfNow(id) {
     const pt = st.tpl.points.find(x => x.id === id) || {},
       cur = (IMP.now || {})[id];
@@ -3948,86 +4020,88 @@ dialog.dlg{border-radius:20px}
     return cur !== undefined ? String(cur) : String(pt.def || "");
   }
   const dfShow = (x, v) => (x.kind === "勾選" ? (v === "V" ? "■ 有勾" : "□ 沒勾") : v ? `「${v}」` : "（空白）");
-  function dfItem(x, keep) {
-    const lab = Object.fromEntries(IMP_ROWS.map(r => [r[0], r[1]]));
-    const head = `<b>${esc(x.label)}</b>　去年 ${esc(dfShow(x, x.value))}`;
-    if (x.field) {
-      if (x.kind === "填空" && x.value)
-        return `<li>${head}<button type="button" class="ghost" data-impuse="${esc(x.field)}" data-v="${esc(x.value)}">` +
-          `填入上方「${esc(lab[x.field] || x.field)}」</button></li>`;
-      return `<li>${head}<span class="hint">請在上方「${esc(lab[x.field] || x.field)}」確認</span></li>`;
-    }
-    const now = dfNow(x.id);
+  // 要決定的：條文改寫處，去年的值和今年設定不同（或可填入上方欄位）
+  const dfActs = d =>
+    d.changed.flatMap(r =>
+      r.items
+        .filter(x => (x.field ? x.kind === "填空" && x.value : x.kind === "勾選" || x.value) && (x.field || dfNow(x.id) !== x.value))
+        .map(x => ({ x, r }))
+    );
+  function dfItem({ x, r }, keep) {
+    const lab = Object.fromEntries(IMP_ROWS.map(rw => [rw[0], rw[1]]));
+    const more = `<details><summary>看條文差異</summary>${dfLines(r)}</details>`;
+    if (x.field)
+      return (
+        `<li><span><b>${esc(lab[x.field] || x.label)}</b>　去年 ${esc(dfShow(x, x.value))}</span>` +
+        `<button type="button" class="ghost" data-impuse="${esc(x.field)}" data-v="${esc(x.value)}">填入「${esc(
+          lab[x.field] || x.field
+        )}」</button>${more}</li>`
+      );
     return (
-      `<li>${head}　今年 ${esc(dfShow(x, now))}<label><input type="checkbox" data-impdiff="${esc(x.id)}" data-v="${esc(x.value)}" ` +
-      `${keep.has(x.id) ? "checked" : ""}> 套用去年</label>${x.sure ? "" : '<span class="hint">位置是推估的，請看條文確認</span>'}</li>`
+      `<li><label><input type="checkbox" data-impdiff="${esc(x.id)}" data-v="${esc(x.value)}" ${keep.has(x.id) ? "checked" : ""} ` +
+      `aria-label="沿用去年：${esc(x.sec)} ${esc(x.label)}"> 沿用去年</label><span><b>${esc(x.sec)}</b> ${esc(x.label)}` +
+      `　去年 ${esc(dfShow(x, x.value))}，今年 ${esc(dfShow(x, dfNow(x.id)))}（條文有改寫）</span>` +
+      `${x.sure ? "" : '<span class="hint">位置是推估的，請看條文差異確認</span>'}${more}</li>`
     );
   }
   function impDiffRender() {
     const host = $("#impDiff"),
       d = IMP.diff;
     if (!host) return;
-    if (!d) return void (host.innerHTML = "");
-    if (d.error) return void (host.innerHTML = `<p class="note">沒有比對新舊版條文：${esc(d.error)}</p>`);
     const keep = new Set([...host.querySelectorAll("[data-impdiff]:checked")].map(c => c.dataset.impdiff));
-    const n = d.changed.length + d.added.length + d.removed.length + d.text.length;
-    const sub = t => `<small>${t}</small>`;
-    if (!n) {
-      host.innerHTML = `<h3 class="stg">新舊版差異${sub("去年契約的條文和今年範本相同")}</h3>`;
-      return;
+    host.innerHTML = "";
+    $("#impRef").hidden = true;
+    if (d && d.error) host.innerHTML = `<p class="note">沒有比對新舊版條文：${esc(d.error)}</p>`;
+    if (d && !d.error) {
+      const acts = dfActs(d);
+      host.innerHTML = acts.length
+        ? `<p class="dfgrp-h">條文有改寫，去年在這裡的勾選或填寫：</p><ul class="dfitems">${acts.map(a => dfItem(a, keep)).join("")}</ul>`
+        : "";
+      // 供參考：改寫的條文全文對照、新版新增、新版刪掉、其他文字修改
+      const n = d.changed.length + d.added.length + d.removed.length + d.text.length;
+      const group = (title, list, body) =>
+        list.length ? `<details class="dfgrp"><summary><b>${title}（${list.length}）</b></summary>${body}</details>` : "";
+      const clip = s => (s.length > 140 ? s.slice(0, 140) + "…" : s);
+      $("#impRef").hidden = !n;
+      $("#impRefSum").textContent = `其他差異，供參考（${n}）`;
+      $("#impRefBody").innerHTML =
+        `<p class="hint">去年契約逐段和今年範本比對的結果；這裡的內容不會帶入今年。</p>` +
+        group(
+          "改寫過的條文",
+          d.changed,
+          d.changed.map(rw => `<div class="dfrow"><div class="dfsec">${esc(rw.sec)}</div>${dfLines(rw)}</div>`).join("")
+        ) +
+        group(
+          "新版新增的條文",
+          d.added,
+          d.added
+            .map(
+              a =>
+                `<div class="dfrow"><div class="dfsec">${esc(a.sec)}</div><div class="dfline"><span class="dflab">今年</span>` +
+                `<span><ins>${esc(clip(a.now))}</ins></span></div><div class="hint">去年契約沒有這一段，今年依學校設定</div></div>`
+            )
+            .join("")
+        ) +
+        group(
+          "新版刪掉、去年有勾選的條文",
+          d.removed,
+          d.removed
+            .map(
+              a =>
+                `<div class="dfrow"><div class="dfsec">約在 ${esc(a.sec)}</div><div class="dfline"><span class="dflab">去年</span>` +
+                `<span><del>${esc(clip(a.old))}</del></span></div><div class="hint">今年範本找不到對應的條文</div></div>`
+            )
+            .join("")
+        ) +
+        group(
+          "其他條文文字修改（含去年手動改過的條文）",
+          d.text,
+          d.text.map(rw => `<div class="dfrow"><div class="dfsec">${esc(rw.sec)}</div>${dfLines(rw)}</div>`).join("")
+        );
     }
-    const group = (title, list, body, open) =>
-      list.length ? `<details class="dfgrp" ${open ? "open" : ""}><summary><b>${title}（${list.length}）</b></summary>${body}</details>` : "";
-    host.innerHTML =
-      `<h3 class="stg">新舊版差異（${n}）${sub("去年契約逐段和今年範本比對；打勾的才會套用到今年")}</h3>` +
-      group(
-        "條文改寫，去年有勾選或填寫",
-        d.changed,
-        d.changed
-          .map(r => {
-            // 和今年設定相同、或去年留空白的填寫處不必套用，合併成一行
-            const same = r.items.filter(x => !x.field && (dfNow(x.id) === x.value || (x.kind === "填空" && !x.value))),
-              act = r.items.filter(x => !same.includes(x));
-            const more = same.length
-              ? `<li class="hint">其餘 ${same.length} 項與今年設定相同或去年空白，不必套用（${esc(
-                  same
-                    .slice(0, 4)
-                    .map(x => x.label)
-                    .join("、") + (same.length > 4 ? "等" : "")
-                )}）</li>`
-              : "";
-            return `<div class="dfrow"><div class="dfsec">${esc(r.sec)}</div>${dfLines(r)}<ul class="dfitems">` +
-              `${act.map(x => dfItem(x, keep)).join("")}${more}</ul></div>`;
-          })
-          .join(""),
-        true
-      ) +
-      group(
-        "新版新增的條文",
-        d.added,
-        d.added
-          .map(a => `<div class="dfrow"><div class="dfsec">${esc(a.sec)}</div><div class="dfline"><span class="dflab">今年</span>` +
-            `<span><ins>${esc(a.now.length > 140 ? a.now.slice(0, 140) + "…" : a.now)}</ins></span></div>` +
-            `<div class="hint">去年契約沒有這一段，今年依學校設定；需要時建立後到「契約進階欄位」調整</div></div>`)
-          .join(""),
-        d.added.length <= 5
-      ) +
-      group(
-        "新版刪掉或改寫太多、去年有勾選的條文",
-        d.removed,
-        d.removed
-          .map(a => `<div class="dfrow"><div class="dfsec">約在 ${esc(a.sec)}</div><div class="dfline"><span class="dflab">去年</span>` +
-            `<span><del>${esc(a.old.length > 140 ? a.old.slice(0, 140) + "…" : a.old)}</del></span></div>` +
-            `<div class="hint">今年範本找不到對應的條文，不會帶入</div></div>`)
-          .join(""),
-        d.removed.length <= 5
-      ) +
-      group(
-        "其他條文文字修改",
-        d.text,
-        d.text.map(r => `<div class="dfrow"><div class="dfsec">${esc(r.sec)}</div>${dfLines(r)}</div>`).join(""),
-        false
-      );
+    const cnt = document.querySelectorAll("#impNeed li, #impRev li, #impDiff li").length;
+    $("#impDecH").textContent = cnt ? `要您決定的事（${cnt}）` : "要您決定的事";
+    $("#impNone").hidden = cnt > 0;
   }
   function impValues() {
     const o = {};
@@ -4041,17 +4115,17 @@ dialog.dlg{border-radius:20px}
       lab = Object.fromEntries(IMP_ROWS.map(r => [r[0], r[1]]));
     const kept = IMP_ROWS.filter(r => v[r[0]]).map(r => lab[r[0]]),
       blank = IMP_ROWS.filter(r => !v[r[0]]).map(r => lab[r[0]]);
-    const rev = document.querySelectorAll("#impRev [data-imprev]:checked").length,
-      revAll = IMP.res.review.filter(x => !x.shape).length,
-      dfAll = document.querySelectorAll("#impDiff [data-impdiff]").length,
-      dfOn = document.querySelectorAll("#impDiff [data-impdiff]:checked").length;
+    const all = document.querySelectorAll("#impRev [data-imprev], #impDiff [data-impdiff]").length,
+      on = document.querySelectorAll("#impRev [data-imprev]:checked, #impDiff [data-impdiff]:checked").length;
     const need = ["type", "plan", "design", "super", "shape"].filter(k => !v[k]).map(k => lab[k]);
+    const ks = $("#impKeepSum");
+    if (ks) ks.textContent = `已沿用去年的內容 ${kept.length} 項・今年留白 ${blank.length} 項（展開可核對或修改）`;
     $("#impSum").innerHTML =
-      `<b>建立前確認</b><br>將帶入：${esc(kept.join("、") || "（無）")}<br>` +
-      `今年留白：${esc(blank.join("、") || "（無）")}<br>需人工確認：${revAll} 項，勾選帶入 ${rev} 項` +
-      `${dfAll ? `<br>新舊版差異：可套用 ${dfAll} 項，勾選套用 ${dfOn} 項` : ""}` +
+      `<b>建立前確認</b><br>將建立：${esc(v.name || v.title || "（未命名）")}<br>` +
+      `沿用去年 ${kept.length} 項；今年留白（建立後再填）：${esc(blank.join("、") || "（無）")}` +
+      `${all ? `<br>去年的條文勾選：可沿用 ${all} 項，已勾選 ${on} 項` : ""}` +
       `${need.length ? `<br><span class='danger'>尚待確認（建立前必填）：${esc(need.join("、"))}</span>` : ""}${
-        !v.method ? "<br><span class='hint'>計價方式待確認：可先建立，產生 " + "Word 前再選</span>" : ""
+        !v.method ? "<br><span class='hint'>計價方式待確認：可先建立，產生 Word 前再選</span>" : ""
       }${v.shape === "開口契約" ? "<br><span class='danger'>契約型態選了「開口契約」，請確認今年確實是開口契約。</span>" : ""}`;
   }
   function impBuild(p, preview) {
@@ -4157,19 +4231,22 @@ dialog.dlg{border-radius:20px}
       impCreate();
       return;
     }
-    if (b.id === "impYear") {
-      const y = b.dataset.y;
-      ["name", "title"].forEach(k => {
-        const el = $(`#impBody [data-imp="${k}"]`);
-        if (el) el.value = el.value.split(y).join(String(+y + 1));
-      });
+    if (b.id === "impYearToggle") {
+      impYearApply(!IMP.year.on);
       impSummary();
+      return;
+    }
+    if (b.id === "impNewYear") {
+      const id = $("#impFromProj").value;
+      $("#impDlg").close();
+      newYearFrom(id);
       return;
     }
     if (b.dataset.impuse) {
       const el = $(`#impBody [data-imp="${b.dataset.impuse}"]`);
       if (el) {
         el.value = b.dataset.v;
+        if (b.closest("#impDiff")) b.textContent = "已填入 ✓";
         impSummary();
       }
     }
@@ -4179,6 +4256,19 @@ dialog.dlg{border-radius:20px}
   });
   $("#impDlg").addEventListener("change", e => {
     if (!IMP.res) return;
+    const px = e.target.dataset.impproxy;
+    if (px) {
+      const t = $(`#impBody [data-imp="${px}"]`);
+      if (t) {
+        t.value = e.target.value;
+        t.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      return;
+    }
+    if (e.target.matches("[data-imp]")) {
+      const p2 = $(`#impNeed [data-impproxy="${e.target.dataset.imp}"]`);
+      if (p2 && p2 !== e.target) p2.value = e.target.value;
+    }
     if (
       e.target.matches("[data-imp]") &&
       ["type", "plan", "design", "super", "permit", "tender", "method", "shape"].includes(e.target.dataset.imp)
@@ -4190,6 +4280,46 @@ dialog.dlg{border-radius:20px}
     if (IMP.id && st.projects[IMP.id] && st.dirty.has(IMP.id))
       (st.notices.push("匯入的今年工程已建立在這台裝置的草稿，尚未存到共用試算表；連上網路後請按右上「暫存」。"), renderBanners());
   });
+
+  /* ---------- 沿用此案建立新年度 ----------
+     保留委託內容、計價方式、期限、契約設定與進階欄位（去年的勾選）；清空廠商、金額、費率與履約驗收紀錄；
+     案名與簡稱的年度改成去年 +1（至少是今年）。建立後馬上存到共用試算表 */
+  const NY_ADV_CLEAR = ["F002", "F285", "F341", "F421", "F485", "F339", "F340"]; // 進階欄位裡的廠商、金額、費率
+  async function newYearFrom(srcId) {
+    const p = st.projects[srcId];
+    if (!p) return;
+    const cp = JSON.parse(JSON.stringify(p));
+    ["updatedAt", "updatedBy", "chk", "files", "docs", "gov", "notified", "snap", "importedFrom", "fromProject"].forEach(k => delete cp[k]);
+    cp.adv = cp.adv || {};
+    NY_ADV_CLEAR.forEach(k => delete cp.adv[k]);
+    Object.assign(cp, { tech: {}, build: { ext: [], stops: [] }, vendorLine: "", vendor: "", fee: "", cost: "", tenderCap: "" });
+    Object.assign(cp, { range: "", rate: "", entryStage: "proj" });
+    const y = yearIn(p.title) || yearIn(p.name),
+      to = String(y ? nextYear(y) : rocYear());
+    if (y) {
+      cp.title = swapYear(cp.title, y, to);
+      cp.name = swapYear(cp.name, y, to);
+    }
+    if (!yearIn(cp.name)) cp.name = `${cp.name || cp.title || "工程"}（${to}年度）`;
+    const from = p.name || p.title || "去年的工程";
+    cp.fromProject = { id: srcId, name: from, at: new Date().toISOString(), by: ls.get("who", "") };
+    const id = newId();
+    st.projects[id] = cp;
+    st.cur = id;
+    ls.set("cur", id);
+    st.stage = "tender";
+    ls.set("stage", "tender");
+    markDirty(id);
+    renderList();
+    showTab("proj");
+    await saveAll([id]);
+    const tail = "去年的勾選與設定都保留；廠商、服務費、建造費與費率已清空。請填今年的預估建造費用，再下載招標版。";
+    if (!API) st.notices.push(`已沿用「${from}」建立「${cp.name}」（資料只存在這台電腦）。${tail}`);
+    else if (st.lastSavedIds && st.lastSavedIds.has(id) && !st.dirty.has(id))
+      st.notices.push(`已沿用「${from}」建立「${cp.name}」並存入共用試算表。${tail}`);
+    else st.notices.push(`已沿用「${from}」建立「${cp.name}」在這台裝置的草稿，尚未存到共用試算表；連上網路後請按右上「暫存」。`);
+    renderBanners();
+  }
 
   /* ---------- 範本管理 ---------- */
   function renderTplList() {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""20261127m-lts 前端 Chromium 實測（16 項核心情境）
+"""20261127m-lts 前端 Chromium 實測（17 項核心情境）
 
     python3 tests/lts_smoke_and_core.py
 
@@ -173,7 +173,7 @@ def docx_check(data):
     return plain
 
 
-# ---------------- 16 項情境 ----------------
+# ---------------- 17 項情境 ----------------
 def t01_home_perf(B):
     pg = B.local(many_projects(100))
     times = []
@@ -652,6 +652,12 @@ def rewrite_docx(data, pairs):
     return buf.getvalue()
 
 
+def roc_year():
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    return datetime.now(ZoneInfo("Asia/Taipei")).year - 1911
+
+
 def t15_import(B):
     """匯入歷年契約：用網站產生「去年」的簽約版 Word，再匯入辨識（含不同版本範本的辨識）"""
     title = "臺北市立東湖國民中學114年度外牆整修工程委託設計監造案"
@@ -670,11 +676,17 @@ def t15_import(B):
         pg.click("#impPick")
     mime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     fc.value.set_files({"name": "114年度外牆整修.docx", "mimeType": mime, "buffer": data})
-    pg.wait_for_selector("#impBody table.impt", timeout=20000)
+    pg.wait_for_selector("#impBody table.impt", state="attached", timeout=20000)
     ensure(pg.locator("#impGo").is_visible(), "讀完檔案後應出現「建立今年工程」")
-    vals = pg.evaluate("Object.fromEntries([...document.querySelectorAll('#impBody [data-imp]')].map(e => [e.dataset.imp, e.value]))")
-    ensure(vals["title"] == title and vals["design"] == "是" and vals["super"] == "是" and vals["method"] == "總包價法",
-           f"基本欄位辨識：{vals}")
+    vals_js = "Object.fromEntries([...document.querySelectorAll('#impBody [data-imp]')].map(e => [e.dataset.imp, e.value]))"
+    vals = pg.evaluate(vals_js)
+    y = str(max(115, roc_year()))
+    ensure(vals["title"] == title.replace("114年度", y + "年度") and vals["name"] == y + "年度外牆整修", f"年度應自動改為 {y}：{vals}")
+    ensure(vals["design"] == "是" and vals["super"] == "是" and vals["method"] == "總包價法", f"基本欄位辨識：{vals}")
+    pg.click("#impYearToggle")
+    ensure(pg.evaluate(vals_js)["title"] == title, "按「改回」應恢復去年的年度")
+    pg.click("#impYearToggle")
+    ensure(pg.locator("#impNeed select[data-impproxy='shape']").count() == 1, "沒讀到的契約型態應列在「要您決定的事」")
     rev = pg.evaluate("[...document.querySelectorAll('#impRev [data-imprev]')].map(e => e.dataset.imprev)")
     ensure("F055" in rev and "F295" in rev, f"去年加勾的第8條、第3條附件1 應列入需人工確認：{rev}")
     ensure("F494" not in rev, "第3條附件1 的勾選不應對到附件4")
@@ -707,7 +719,7 @@ def t15_import(B):
     pg.click("#impPasteBox > summary")
     pg.fill("#impPaste", r["old"])
     pg.click("#impPasteGo")
-    pg.wait_for_selector("#impBody table.impt", timeout=20000)
+    pg.wait_for_selector("#impBody table.impt", state="attached", timeout=20000)
     note = pg.locator("#impBody").inner_text()
     ensure("去年契約是工程會 113.6.5 版" in note and "範本管理裡沒有這一版" in note, "應說明去年契約的範本版本")
     # 新舊版差異：條文改寫過的舊契約（Word）→ 列出差異並推出去年的勾選與填寫，打勾才套用
@@ -725,10 +737,10 @@ def t15_import(B):
     ensure(days.count() == 1 and "60" not in pg.input_value('#impBody input[data-imp="days"]'), "交付期限應由差異區提供「填入」")
     pg.check(box)
     days.click()
-    pg.select_option('#impBody select[data-imp="shape"]', "單一工程")
-    pg.dispatch_event('#impBody select[data-imp="shape"]', "change")
-    ensure(pg.is_checked(box), "改了上方欄位後，差異區的勾選要保留")
-    ensure("新舊版差異：可套用 1 項，勾選套用 1 項" in pg.locator("#impSum").inner_text(), "建立前確認應列出差異套用數")
+    pg.select_option("#impNeed select[data-impproxy='shape']", "單一工程")
+    ensure(pg.input_value('#impBody select[data-imp="shape"]') == "單一工程", "「要您決定的事」的選擇應同步到表格")
+    ensure(pg.is_checked(box), "改了欄位後，差異區的勾選要保留")
+    ensure("已勾選 1 項" in pg.locator("#impSum").inner_text(), "建立前確認應列出沿用的條文勾選數")
     pg.click("#impGo")
     pg.wait_for_function("!document.querySelector('#impDlg').open", timeout=15000)
     saved = pg.evaluate("Object.values(JSON.parse(localStorage.getItem('tsc-local')).projects)"
@@ -740,7 +752,37 @@ def t15_import(B):
             "新舊版差異列出改寫條文並推出去年值，打勾才套用")
 
 
-def t16_quality():
+def t16_new_year(B):
+    """沿用此案建立新年度：保留去年的勾選與設定，清空廠商、金額與履約紀錄，年度自動往後"""
+    last = proj(name="114年度外牆整修", title="臺北市立東湖國民中學114年度外牆整修工程委託設計監造案", vendor="示範建築師事務所",
+                method="總包價法", fee="1280000", cost="18000000", days="60", permit="是", adv={"F055": "V", "F285": "1280000"},
+                entryStage="build", build={"name": "示範營造", "amount": "5000000", "start": "2025-08-01", "days": "90",
+                                           "unit": "日曆天", "ext": [], "stops": []}, chk={"dates": {"report": "2025-11-20"}})
+    pg = B.local({"pLast": last})
+    open_project(pg, "pLast", "proj")
+    pg.click("#workHead button[data-newyear]")
+    pg.wait_for_function("document.querySelector('#banners').textContent.includes('已沿用')", timeout=10000)
+    ps = pg.evaluate("JSON.parse(localStorage.getItem('tsc-local')).projects")
+    new = [v for k, v in ps.items() if k != "pLast"]
+    ensure(len(new) == 1, f"應新增 1 件工程：{len(new)}")
+    n, y = new[0], str(max(115, roc_year()))
+    ensure(n["name"] == y + "年度外牆整修" and y + "年度外牆整修工程" in n["title"], f"年度應改為 {y}：{n['name']}／{n['title']}")
+    ensure(n["vendor"] == "" and n["fee"] == "" and n["cost"] == "", "廠商與金額應清空")
+    ensure(n["method"] == "總包價法" and n["permit"] == "是" and n["days"] == "60", "委託內容、計價方式與期限應保留")
+    ensure(n["adv"] == {"F055": "V"}, f"去年的勾選保留、進階欄位裡的金額清空：{n['adv']}")
+    ensure(not n.get("chk") and not (n.get("build") or {}).get("name") and n["entryStage"] == "proj", "履約與驗收紀錄不帶入")
+    ensure(n["fromProject"]["id"] == "pLast" and ps["pLast"]["vendor"] == "示範建築師事務所", "應註明來源，去年的工程不受影響")
+    ensure(pg.get_attribute('#projBody button[data-stage="tender"]', "aria-pressed") == "true", "建立後應切到招標版")
+    # 也可從「匯入歷年契約」直接選系統裡的工程
+    pg.click("#impOld")
+    pg.select_option("#impFromProj", "pLast")
+    pg.click("#impNewYear")
+    pg.wait_for_function("Object.keys(JSON.parse(localStorage.getItem('tsc-local')).projects).length === 3", timeout=10000)
+    pg.context.close()
+    return f"「{last['name']}」→「{n['name']}」：保留勾選與設定、清空廠商與金額、不帶履約紀錄；匯入視窗也能直接沿用"
+
+
+def t17_quality():
     cfg = (ROOT / "config.js").read_text(encoding="utf-8")
     # 交付包的 API 必須是空字串；正式 repo 已填網址時，用 LTS_DEPLOYED=1 執行改為只檢查網址格式
     if os.environ.get("LTS_DEPLOYED") == "1":
@@ -798,7 +840,8 @@ def main():
             record(13, "日曆同步與完工清零", lambda: t13_calendar(B, api))
             record(14, "週報產出", t14_digest)
             record(15, "匯入歷年契約（辨識、附件不錯置、不同版本範本、新舊版差異）", lambda: t15_import(B))
-            record(16, "程式碼品質檢查", t16_quality)
+            record(16, "沿用此案建立新年度（保留勾選、清空金額、年度往後）", lambda: t16_new_year(B))
+            record(17, "程式碼品質檢查", t17_quality)
             B.b.close()
     finally:
         proc.terminate()
