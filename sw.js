@@ -7,7 +7,7 @@
    - install 時 skipWaiting()，activate 時刪除舊的 tc-* 快取並 clients.claim()
    - 不和頁面互相傳訊息、不輪詢；頁面也不因新版 Service Worker 自動重新整理，
      新版在下次開啟或手動重新整理時自然生效，不會打斷正在輸入的內容 */
-const VERSION = "20261211g-lts";
+const VERSION = "20261211h-lts";
 // 同網域另一所學校的網站用不同 NS（例："ncsh"），快取名稱分開、互不刪除；東湖原站留空
 const NS = "";
 const CACHE = "tc-" + (NS ? NS + "-" : "") + VERSION;
@@ -83,6 +83,8 @@ self.addEventListener("fetch", e => {
     url = new URL(req.url);
   // 只處理本站的 GET；Google 試算表後端（POST）、字型、外部網站一律直接連線，不快取資料
   if (req.method !== "GET" || url.origin !== location.origin) return;
+  // ncsh/ 是中科實中站，有自己的 Service Worker 與快取，本站一律不碰
+  if (url.pathname.startsWith(new URL("ncsh/", self.registration.scope).pathname)) return;
   if (req.mode === "navigate" || url.pathname.endsWith("/index.html")) {
     e.respondWith(pageFirst(req));
     return;

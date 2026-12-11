@@ -99,10 +99,11 @@ node tests/lts_backend_test.js                                       # 後端 22
 
 ## 另一所學校的版本（20261211 起）
 
-- 國立中科實驗高級中學另有自己的網站與後端（另一個 repo），東湖原站維持臺北市規定與東湖預設。
-- 兩站同在 toylaff-prog.github.io：中科實中版 `config.js` 設 `NS: "ncsh"`、`sw.js` 的 `NS = "ncsh"`，
-  本機資料（`tsc@ncsh-*`）與離線快取（`tc-ncsh-*`）才不會和東湖站互相覆蓋或刪除。原站兩處都留空。
-- 共用的程式修正要兩邊都套用；學校預設、法規依據（臺北市 vs 中央）兩邊不同。
+- 國立中科實驗高級中學版放在本 repo 的 `ncsh/` 資料夾，網址 https://toylaff-prog.github.io/tech-contract/ncsh/ ，
+  有自己的 `config.js`（`NS: "ncsh"`、自己的 Apps Script 網址）、`sw.js`（`NS = "ncsh"`）與版本號。
+  原始碼與測試在 `ncsh` 分支：在分支上改、跑測試，再把網站檔案（不含 tests、md、後端_Code.gs）複製到 main 的 `ncsh/`。
+- 本機資料（`tsc@ncsh-*`）與離線快取（`tc-ncsh-*`）和東湖站分開；根目錄 `sw.js` 不攔截 `ncsh/` 底下的請求。
+- 共用的程式修正要兩邊都套用；學校預設、法規依據（臺北市 vs 中央）兩邊不同。根目錄東湖站的 `NS` 留空。
 
 ## 尚未決定（不要自行決定，先問使用者）
 
