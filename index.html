@@ -732,15 +732,15 @@ tr.s-hide,table.s-hide{display:none}
   <div class="dlgh"><h2 id="histH">修改紀錄</h2><button type="button" class="ghost" data-close="1">關閉</button></div>
   <div id="histBody"></div>
 </dialog>
-<script src="config.js?v=20261211f-lts"></script>
-<script src="engine.js?v=20261211f-lts"></script>
-<script src="checklist.js?v=20261211f-lts"></script>
-<script src="lifecycle.js?v=20261211f-lts"></script>
-<script src="govdocs.js?v=20261211f-lts"></script>
+<script src="config.js?v=20261211g-lts"></script>
+<script src="engine.js?v=20261211g-lts"></script>
+<script src="checklist.js?v=20261211g-lts"></script>
+<script src="lifecycle.js?v=20261211g-lts"></script>
+<script src="govdocs.js?v=20261211g-lts"></script>
 <script>
 {
   /* 版本號：與 sw.js 的 VERSION、上方各個 script 標籤的 ?v= 參數保持一致 */
-  const VER = "20261211f-lts";
+  const VER = "20261211g-lts";
   const E = window.ContractEngine,
     CFG = window.TSC_CONFIG || {};
   /* 用到才載入：Word 壓縮（JSZip，放在本站，離線也能用）、範本比對、匯入去年契約、Excel 報表 */
@@ -2756,7 +2756,9 @@ tr.s-hide,table.s-hide{display:none}
           "達查核金額（或特殊工程）：招標公告前辦理招標文件公開閱覽，陳列 5 個工作天或上網 5 個日曆天，" +
             "截止後 3 天內登記意見並回覆（施行細則第34條、公共工程招標文件公開閱覽制度實施要點）"
         );
-      if (tips.length) moneyNote += `<p class="note"><b>招標前提醒</b></p>` + tips.map(t => `<p class="note">・${esc(t)}。</p>`).join("");
+      if (tips.length)
+        moneyNote +=
+          `<p class="note"><b>招標前提醒</b>（僅供提醒，以法規原文為準）</p>` + tips.map(t => `<p class="note">・${esc(t)}。</p>`).join("");
     }
     const sup =
       p.super === "是"
@@ -3096,7 +3098,7 @@ tr.s-hide,table.s-hide{display:none}
     <div class="bar" style="width:220px"><i style="width:${ev.pct}%"></i></div><b>${ev.pct}%</b>
     <span class="note">已完成 ${ev.done}／${ev.total} 項</span></div>
   <p class="note xp">依「B.3完工驗收階段」資料夾（臺北市政府所屬各機關工程施工及驗收基準第17～29點、臺北市工程採購契約）整理；<!--
-  -->期限以日曆天計，末日遇放假日順延。保固階段依工程契約範本補列，請以本案契約為準。「主辦」中的廠商指施工廠商，監造指監造單位。</p>
+  -->期限以日曆天計，末日遇放假日順延。保固階段依工程契約範本補列。<b>本表期限與依據僅供提醒，實際以本案契約及法規原文為準。</b>「主辦」中的廠商指施工廠商，監造指監造單位。</p>
   <div class="calc"><span>預定竣工日（由「施工」頁帶入）</span><b>${all.plan.date ? esc(C.roc(all.plan.date)) : "—"}</b>
     ${all.plan.halted ? '<b class="danger">停工中（原期限待核對）</b>' : ""}
     <button type="button" class="link" data-goto2="build">到施工頁設定</button></div>
