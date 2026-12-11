@@ -24,7 +24,7 @@
 | `tpl.json` `points.json` `regions.json` | 契約範本與填寫點 |
 | `vendor/jszip.min.js` | Word／Excel 壓縮（放本站，不依賴外部 CDN） |
 | `sw.js` `manifest.webmanifest` `icons/` | 離線與手機 App |
-| `config.js` | Apps Script 網址（正式網址，**不要清空**） |
+| `config.js` | Apps Script 網址（正式網址，**不要清空**）；`NS` 留空（中科實中版另有自己的 NS，見下方） |
 | `後端_Code.gs` | Apps Script 後端原始碼（網站本身不會載入它） |
 | `tests/` | 測試（見下方） |
 
@@ -96,6 +96,13 @@ node tests/lts_backend_test.js                                       # 後端 22
 - 「使用說明」維持「3 步驟就會用」＋常見問題，細節收在「進階說明」。
   改了按鈕名稱或位置，要同步改使用說明（說明裡的名稱必須和畫面上一字不差）。
 - 改完介面跑一次無障礙檢查（axe-core，WCAG 2.2 AA）應為 0 項違規。
+
+## 另一所學校的版本（20261211 起）
+
+- 國立中科實驗高級中學另有自己的網站與後端（另一個 repo），東湖原站維持臺北市規定與東湖預設。
+- 兩站同在 toylaff-prog.github.io：中科實中版 `config.js` 設 `NS: "ncsh"`、`sw.js` 的 `NS = "ncsh"`，
+  本機資料（`tsc@ncsh-*`）與離線快取（`tc-ncsh-*`）才不會和東湖站互相覆蓋或刪除。原站兩處都留空。
+- 共用的程式修正要兩邊都套用；學校預設、法規依據（臺北市 vs 中央）兩邊不同。
 
 ## 尚未決定（不要自行決定，先問使用者）
 

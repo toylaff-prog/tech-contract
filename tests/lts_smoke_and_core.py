@@ -800,7 +800,7 @@ def t17_quality():
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     sw = (ROOT / "sw.js").read_text(encoding="utf-8")
     ensure("controllerchange" not in html, "前端不得監聽 controllerchange 自動重新整理")
-    ensure(all(x in sw for x in ("skipWaiting()", "clients.claim()", 'startsWith("tc-")')), "sw.js 基本設定")
+    ensure(all(x in sw for x in ("skipWaiting()", "clients.claim()", "k !== CACHE && own(k)")), "sw.js 基本設定")
     # 版本號：sw.js 的 VERSION、index.html 的 VER 與所有 ?v= 必須是同一個（改版時三處一起改）
     m = re.search(r'const VERSION = "([\w-]+)"', sw)
     ensure(m, "sw.js 找不到 VERSION")

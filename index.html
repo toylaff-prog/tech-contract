@@ -732,15 +732,15 @@ tr.s-hide,table.s-hide{display:none}
   <div class="dlgh"><h2 id="histH">修改紀錄</h2><button type="button" class="ghost" data-close="1">關閉</button></div>
   <div id="histBody"></div>
 </dialog>
-<script src="config.js?v=20261211d-lts"></script>
-<script src="engine.js?v=20261211d-lts"></script>
-<script src="checklist.js?v=20261211d-lts"></script>
-<script src="lifecycle.js?v=20261211d-lts"></script>
-<script src="govdocs.js?v=20261211d-lts"></script>
+<script src="config.js?v=20261211f-lts"></script>
+<script src="engine.js?v=20261211f-lts"></script>
+<script src="checklist.js?v=20261211f-lts"></script>
+<script src="lifecycle.js?v=20261211f-lts"></script>
+<script src="govdocs.js?v=20261211f-lts"></script>
 <script>
 {
   /* 版本號：與 sw.js 的 VERSION、上方各個 script 標籤的 ?v= 參數保持一致 */
-  const VER = "20261211d-lts";
+  const VER = "20261211f-lts";
   const E = window.ContractEngine,
     CFG = window.TSC_CONFIG || {};
   /* 用到才載入：Word 壓縮（JSZip，放在本站，離線也能用）、範本比對、匯入去年契約、Excel 報表 */
@@ -792,10 +792,14 @@ tr.s-hide,table.s-hide{display:none}
       ? ""
       : `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
   };
+  // 同一個 github.io 網域可能放兩所學校的網站：config.js 的 NS 讓本機資料與快取各自分開（東湖原站 NS 留空）
+  const NS = String(CFG.NS || "").replace(/[^A-Za-z0-9]/g, ""),
+    LSP = NS ? "tsc@" + NS + "-" : "tsc-",
+    ownCache = k => (NS ? k.startsWith("tc-" + NS + "-") : /^tc-\d/.test(k));
   const ls = {
     get(k, d) {
       try {
-        const v = localStorage.getItem("tsc-" + k);
+        const v = localStorage.getItem(LSP + k);
         return v == null ? d : JSON.parse(v);
       } catch (e) {
         return d;
@@ -803,7 +807,7 @@ tr.s-hide,table.s-hide{display:none}
     },
     set(k, v) {
       try {
-        localStorage.setItem("tsc-" + k, JSON.stringify(v));
+        localStorage.setItem(LSP + k, JSON.stringify(v));
         return true;
       } catch (e) {
         return false;
@@ -5476,11 +5480,11 @@ tr.s-hide,table.s-hide{display:none}
     if (!confirm(ask + "\n確定要登出嗎？")) return;
     try {
       Object.keys(localStorage)
-        .filter(k => k.startsWith("tsc-"))
+        .filter(k => k.startsWith(LSP))
         .forEach(k => localStorage.removeItem(k));
     } catch (e) {}
     try {
-      if (window.caches) for (const k of await caches.keys()) if (k.startsWith("tc-")) await caches.delete(k);
+      if (window.caches) for (const k of await caches.keys()) if (ownCache(k)) await caches.delete(k);
     } catch (e) {}
     st.dirty.clear();
     st.schoolDirty = false;
