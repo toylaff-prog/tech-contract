@@ -5,7 +5,7 @@
 
 ## 這是什麼
 
-- 臺北市立東湖國中總務處用的工程管理網站：技術服務契約（工程會範本 115.4.23 版）產生 Word、
+- 國立中科實驗高級中學總務處用的工程管理網站：技術服務契約（工程會範本 115.4.23 版）產生 Word、
   施工期限、竣工驗收到保固的表件追蹤、LINE 催辦、Google 日曆同步、週報。
 - 網站：https://toylaff-prog.github.io/tech-contract/（GitHub Pages，`main` 分支根目錄）
 - 後端：Google Apps Script「工程契約與驗收管理後端」，資料存在 Google 試算表「工程契約與驗收管理資料」，
