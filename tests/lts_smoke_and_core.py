@@ -660,7 +660,7 @@ def roc_year():
 
 def t15_import(B):
     """匯入歷年契約：用網站產生「去年」的簽約版 Word，再匯入辨識（含不同版本範本的辨識）"""
-    title = "臺北市立東湖國民中學114年度外牆整修工程委託設計監造案"
+    title = "國立中科實驗高級中學114年度外牆整修工程委託設計監造案"
     last = proj(name="114年度外牆整修", title=title, vendor="示範建築師事務所", method="總包價法", fee="1280000", days="60",
                 adv={"F055": "V", "F295": "V"})
     pg = B.local({"pLast": last})
@@ -754,7 +754,7 @@ def t15_import(B):
 
 def t16_new_year(B):
     """沿用此案建立新年度：保留去年的勾選與設定，清空廠商、金額與履約紀錄，年度自動往後"""
-    last = proj(name="114年度外牆整修", title="臺北市立東湖國民中學114年度外牆整修工程委託設計監造案", vendor="示範建築師事務所",
+    last = proj(name="114年度外牆整修", title="國立中科實驗高級中學114年度外牆整修工程委託設計監造案", vendor="示範建築師事務所",
                 method="總包價法", fee="1280000", cost="18000000", days="60", permit="是", adv={"F055": "V", "F285": "1280000"},
                 entryStage="build", build={"name": "示範營造", "amount": "5000000", "start": "2025-08-01", "days": "90",
                                            "unit": "日曆天", "ext": [], "stops": []}, chk={"dates": {"report": "2025-11-20"}})

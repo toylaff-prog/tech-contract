@@ -5,9 +5,9 @@
 
 ## 這是什麼
 
-- 臺北市立東湖國中總務處用的工程管理網站：技術服務契約（工程會範本 115.4.23 版）產生 Word、
+- 國立中科實驗高級中學總務處用的工程管理網站：技術服務契約（工程會範本 115.4.23 版）產生 Word、
   施工期限、竣工驗收到保固的表件追蹤、LINE 催辦、Google 日曆同步、週報。
-- 網站：https://toylaff-prog.github.io/tech-contract/（GitHub Pages，`main` 分支根目錄）
+- 網站：https://toylaff-prog.github.io/tech-contract-ncsh/（GitHub Pages，`main` 分支根目錄）
 - 後端：Google Apps Script「工程契約與驗收管理後端」，資料存在 Google 試算表「工程契約與驗收管理資料」，
   都在 toylaff@gmail.com 帳號下。
 - 純 HTML／JavaScript，沒有建置步驟（不要加入 npm 套件、框架或打包工具）。可安裝成手機 App（PWA）。
@@ -24,7 +24,7 @@
 | `tpl.json` `points.json` `regions.json` | 契約範本與填寫點 |
 | `vendor/jszip.min.js` | Word／Excel 壓縮（放本站，不依賴外部 CDN） |
 | `sw.js` `manifest.webmanifest` `icons/` | 離線與手機 App |
-| `config.js` | Apps Script 網址（正式網址，**不要清空**）；`NS` 留空（中科實中版另有自己的 NS，見下方） |
+| `config.js` | Apps Script 網址（正式網址，**不要清空**）；`NS: "ncsh"` 不要改 |
 | `後端_Code.gs` | Apps Script 後端原始碼（網站本身不會載入它） |
 | `tests/` | 測試（見下方） |
 
@@ -57,7 +57,7 @@ node tests/lts_backend_test.js                                       # 後端 22
 ### 只改網站
 
 測試全過 → `git commit` → `git push origin main`。GitHub Pages 約 1～2 分鐘生效，
-用 `curl -s https://toylaff-prog.github.io/tech-contract/sw.js | grep VERSION` 確認是新版本號。
+用 `curl -s https://toylaff-prog.github.io/tech-contract-ncsh/sw.js | grep VERSION` 確認是新版本號。
 
 ### 有改 `後端_Code.gs`
 
@@ -99,9 +99,9 @@ node tests/lts_backend_test.js                                       # 後端 22
 
 ## 另一所學校的版本（20261211 起）
 
-- 國立中科實驗高級中學另有自己的網站與後端（另一個 repo），東湖原站維持臺北市規定與東湖預設。
+- 本 repo（tech-contract-ncsh）是國立中科實驗高級中學版；東湖原站是 toylaff-prog/tech-contract，維持臺北市規定與東湖預設。
 - 兩站同在 toylaff-prog.github.io：中科實中版 `config.js` 設 `NS: "ncsh"`、`sw.js` 的 `NS = "ncsh"`，
-  本機資料（`tsc@ncsh-*`）與離線快取（`tc-ncsh-*`）才不會和東湖站互相覆蓋或刪除。原站兩處都留空。
+  本機資料（`tsc@ncsh-*`）與離線快取（`tc-ncsh-*`）才不會和東湖站互相覆蓋或刪除。東湖原站兩處都留空。
 - 共用的程式修正要兩邊都套用；學校預設、法規依據（臺北市 vs 中央）兩邊不同。
 
 ## 尚未決定（不要自行決定，先問使用者）
