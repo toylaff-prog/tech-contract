@@ -732,15 +732,15 @@ tr.s-hide,table.s-hide{display:none}
   <div class="dlgh"><h2 id="histH">修改紀錄</h2><button type="button" class="ghost" data-close="1">關閉</button></div>
   <div id="histBody"></div>
 </dialog>
-<script src="config.js?v=20261211d-lts"></script>
-<script src="engine.js?v=20261211d-lts"></script>
-<script src="checklist.js?v=20261211d-lts"></script>
-<script src="lifecycle.js?v=20261211d-lts"></script>
-<script src="govdocs.js?v=20261211d-lts"></script>
+<script src="config.js?v=20261211e-lts"></script>
+<script src="engine.js?v=20261211e-lts"></script>
+<script src="checklist.js?v=20261211e-lts"></script>
+<script src="lifecycle.js?v=20261211e-lts"></script>
+<script src="govdocs.js?v=20261211e-lts"></script>
 <script>
 {
   /* 版本號：與 sw.js 的 VERSION、上方各個 script 標籤的 ?v= 參數保持一致 */
-  const VER = "20261211d-lts";
+  const VER = "20261211e-lts";
   const E = window.ContractEngine,
     CFG = window.TSC_CONFIG || {};
   /* 用到才載入：Word 壓縮（JSZip，放在本站，離線也能用）、範本比對、匯入去年契約、Excel 報表 */
@@ -1278,6 +1278,17 @@ tr.s-hide,table.s-hide{display:none}
   });
 
   /* ---------- 提示列 ---------- */
+  const MOVE_TO = [
+    ["party", "甲方名稱", v => /東湖/.test(v), "國立中科實驗高級中學"],
+    ["appeal", "申訴審議委員會", v => v === "臺北市政府採購申訴審議委員會", "採購法主管機關設立之採購申訴審議委員會"],
+  ];
+  const schoolMoves = () =>
+    MOVE_TO.filter(([k, , bad]) => bad(String(st.school[k] || ""))).map(([key, label, , val]) => ({
+      key,
+      label,
+      old: String(st.school[key] || ""),
+      val,
+    }));
   function renderBanners() {
     const b = [];
     const box = (html, extra) => `<div class="banner${extra || ""}">${html}</div>`;
@@ -1290,6 +1301,17 @@ tr.s-hide,table.s-hide{display:none}
         box(`找到 ${st.pending.length} 份上次沒暫存的草稿（${esc(names)}）。` + btn("restore", "還原草稿") + btn("discard", "捨棄", "link"))
       );
     }
+    // 20261211：使用學校改為國立中科實驗高級中學；雲端仍存舊校名或臺北市申訴會時提示一鍵更新
+    const mv = schoolMoves();
+    if (mv.length && !ls.get("moveKeep", false))
+      b.push(
+        box(
+          `學校設定還是舊學校的資料：${esc(mv.map(x => x.label + "「" + x.old + "」").join("、"))}。` +
+            "按「一鍵更新」改成國立中科實驗高級中學的設定，再按「暫存」存到雲端。" +
+            btn("movefix", "一鍵更新") +
+            btn("movekeep", "保留不改", "link")
+        )
+      );
     const da = (st.defAlerts || []).filter(a => String(st.school[a.key] ?? "").replace(/,/g, "") !== a.newVal);
     if (da.length) {
       const list = da.map(a => a.label + "（" + (st.school[a.key] ?? "") + " → 新預設 " + a.newVal + "）").join("、");
@@ -1388,6 +1410,17 @@ tr.s-hide,table.s-hide{display:none}
     if (act === "defall") {
       st.defAlerts.forEach(a => applyDefault(a.key, a.newVal));
       st.defAlerts = [];
+      renderBanners();
+      return;
+    }
+    if (act === "movefix") {
+      schoolMoves().forEach(x => applyDefault(x.key, x.val));
+      st.notices.push("學校設定已改成國立中科實驗高級中學，請按「暫存」存到雲端。");
+      renderBanners();
+      return;
+    }
+    if (act === "movekeep") {
+      ls.set("moveKeep", true);
       renderBanners();
       return;
     }
