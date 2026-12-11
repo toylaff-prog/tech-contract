@@ -7,7 +7,7 @@
    - install 時 skipWaiting()，activate 時刪除舊的 tc-* 快取並 clients.claim()
    - 不和頁面互相傳訊息、不輪詢；頁面也不因新版 Service Worker 自動重新整理，
      新版在下次開啟或手動重新整理時自然生效，不會打斷正在輸入的內容 */
-const VERSION = "20261211h-lts";
+const VERSION = "20261211i-lts";
 // 同網域另一所學校的網站用不同 NS（例："ncsh"），快取名稱分開、互不刪除；本站固定 "ncsh"
 const NS = "ncsh";
 const CACHE = "tc-" + (NS ? NS + "-" : "") + VERSION;
