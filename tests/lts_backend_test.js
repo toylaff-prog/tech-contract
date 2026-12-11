@@ -480,7 +480,7 @@ function runTests() {
     const env = makeEnv();
     env.ctx.calCreate_("測試日曆");
     const at = env.post({ action: "saveProjects", projects: [{ id: "p1", name: "A", baseUpdatedAt: "" }] }).saved[0].updatedAt;
-    const sc = env.post({ action: "saveSchool", school: { party: "中科實中" }, base: "" }).updatedAt;
+    const sc = env.post({ action: "saveSchool", school: { party: "東湖國中" }, base: "" }).updatedAt;
     return { env, at, sc };
   }
   check("13a 最後一筆待辦完成送出 list: [] → 移除舊日曆事件、不攔截", () => {
@@ -551,7 +551,7 @@ function runTests() {
       return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)).toISOString().slice(0, 10);
     };
     const at = env.post({ action: "saveProjects", projects: [{ id: "p1", name: "屋頂防水", baseUpdatedAt: "" }] }).saved[0].updatedAt;
-    const sc = env.post({ action: "saveSchool", school: { party: "國立中科實驗高級中學" }, base: "" }).updatedAt;
+    const sc = env.post({ action: "saveSchool", school: { party: "臺北市立東湖國民中學" }, base: "" }).updatedAt;
     const list = [
       ev("a", add(-3), "逾期事項"),
       ev("b", add(5), "七日內事項"),
