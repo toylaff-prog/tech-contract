@@ -30,7 +30,7 @@
   // [分類, 項目key, 項目名, 預設, 說明, 對應]
   const FIXED = [
     ["基本", "party", "甲方名稱", "國立中科實驗高級中學", "契約第一頁委託人", ["F001"]],
-    ["基本", "announce", "公告金額（元）", "1500000", "政府採購法公告金額", []],
+    ["基本", "announce", "公告金額（元）", "1500000", "政府採購法公告金額；達此金額提醒納入臺北市履約績效管理要點", []],
     [
       "基本",
       "auditTh",
@@ -608,9 +608,17 @@
     };
   }
   // 提醒（不影響「備妥」判斷）
-  function reminders(p) {
-    const out = [];
+  function reminders(p, school) {
+    const out = [],
+      th = num((school || {}).announce) || 1500000;
     const est = feeEstimate(p || {});
+    const amt = num(p.fee) || (p.method === "建造費用百分比法" ? num(calcFee(p)) : 0) || (est ? est.fee : 0);
+    if (amt >= th)
+      out.push(
+        "服務費達公告金額（" +
+          NF_.format(th) +
+          "元）以上：招標文件應納入《臺北市政府委託技術服務履約績效管理要點》，評選須列「廠商過去履約績效」項目且權重不低於15%"
+      );
     if (est && est.notes.length) est.notes.forEach(n => out.push(n));
     // 百分比法：手填的服務費小計和「建造費用×費率」不同時，Word 會同時出現兩個對不上的數字
     if (p.method === "建造費用百分比法" && num(p.fee) && num(calcFee(p)) && Math.abs(num(p.fee) - num(calcFee(p))) >= 1)
