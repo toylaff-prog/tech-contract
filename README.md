@@ -1,6 +1,6 @@
 # 工程契約與驗收管理
 
-> 目前版本：**20261129b-lts**（減法與長期穩定版）｜網站：https://toylaff-prog.github.io/tech-contract-ncsh/
+> 目前版本：**20261129b-lts**（減法與長期穩定版）｜網站：https://toylaff-prog.github.io/tech-contract/ncsh/
 
 國立中科實驗高級中學總務處使用的工程管理網站。每件工程從委託設計到保固期滿，分三個階段在同一個地方管理，
 產生契約 Word、算期限、追表件、提醒同仁。同仁用瀏覽器或手機開網頁即可，不需要 Claude 或 ChatGPT 帳號。
