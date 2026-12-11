@@ -164,8 +164,8 @@
     [
       4,
       "簽請付款：廠商繳納保固保證金、無待解決事項並提出請款單據後，一次給付尾款",
-      "接到廠商請款單據後15日內（以證明書核定日估算）",
-      ["cert", 15],
+      "接到廠商請款單據後15個工作天內（不含例假日；以證明書核定日估算）",
+      ["cert", 15, "工作天"],
       "學校",
       ["14C"],
       "採購法73-1",
@@ -213,12 +213,13 @@
     if (ov && typeof rule[1] === "number" && rule[1] > 0) {
       const b = rule[0] === "actual" ? dates.actual || dates.verify : dates[rule[0]];
       const n = ov.n !== undefined && ov.n !== "" ? +ov.n : rule[1];
-      if (pd(b) && ctx && ctx.countDays && ctx.cal) return ctx.countDays(b, n, ov.unit || "日曆天", !!ov.incl, ctx.cal);
+      if (pd(b) && ctx && ctx.countDays && ctx.cal) return ctx.countDays(b, n, ov.unit || rule[2] || "日曆天", !!ov.incl, ctx.cal);
     }
     const baseS = rule[0] === "plan" ? (ctx && ctx.plan) || "" : rule[0] === "actual" ? dates.actual || dates.verify : dates[rule[0]];
     const base = pd(baseS);
     if (!base) return "";
-    if (rule[1] !== "years" && ctx && ctx.countDays && ctx.cal) return ctx.countDays(baseS, rule[1], "日曆天", false, ctx.cal);
+    // rule[2]：法定以工作天計者（如採購法第73條之1）標「工作天」，其餘日曆天
+    if (rule[1] !== "years" && ctx && ctx.countDays && ctx.cal) return ctx.countDays(baseS, rule[1], rule[2] || "日曆天", false, ctx.cal);
     if (rule[1] === "years") {
       // 預計會勘日（wplan）只是安排，不覆寫保固期滿日；年數不能換算整月時不計算，交由畫面提示核對
       const months = wholeMonths(dates.years);
@@ -439,7 +440,7 @@
       if (i === 11 && m.audit === false) item += "（本案未達查核金額，免報上級機關監辦）";
       let when =
         ov && typeof (it[3] || [])[1] === "number" && it[3][1] > 0
-          ? `${it[2]} → 本案契約：${ov.n !== undefined && ov.n !== "" ? ov.n : it[3][1]} ${ov.unit || "日曆天"}，` +
+          ? `${it[2]} → 本案契約：${ov.n !== undefined && ov.n !== "" ? ov.n : it[3][1]} ${ov.unit || it[3][2] || "日曆天"}，` +
             (ov.incl ? "當日算入" : "次日起算")
           : it[2];
       if (trial) when += (when ? "；" : "") + trial;
